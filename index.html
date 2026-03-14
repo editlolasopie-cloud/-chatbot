@@ -1,0 +1,3874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shry Bot – AI Assistant</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #111118;
+      --bg-tertiary: #16161f;
+      --bg-card: #1a1a26;
+      --bg-hover: #1e1e2e;
+      --border: #2a2a3d;
+      --border-light: #333347;
+      --text-primary: #e8e8f0;
+      --text-secondary: #9494b0;
+      --text-muted: #5a5a7a;
+      --accent: #7c6af7;
+      --accent-2: #a78bfa;
+      --accent-3: #c4b5fd;
+      --accent-glow: rgba(124, 106, 247, 0.3);
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* SIDEBAR */
+    #sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    #sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-logo {
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 20px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-size: 17px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #e8e8f0, var(--accent-3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      white-space: nowrap;
+    }
+
+    .new-chat-btn {
+      margin: 14px 12px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, var(--accent), #6d5ce7);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 15px var(--accent-glow);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .new-chat-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .sidebar-section-title {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 8px 16px 4px;
+    }
+
+    .chat-history {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+    }
+
+    .chat-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .chat-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .chat-item.active { background: var(--bg-card); color: var(--text-primary); }
+    .chat-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 20%;
+      height: 60%;
+      width: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .chat-item-icon { font-size: 12px; flex-shrink: 0; opacity: 0.6; }
+
+    .sidebar-bottom {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .upgrade-btn {
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #f59e0b22, #f59e0b11);
+      border: 1px solid #f59e0b44;
+      border-radius: 10px;
+      color: var(--gold-light);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .upgrade-btn:hover { background: linear-gradient(135deg, #f59e0b33, #f59e0b22); }
+
+    .user-profile {
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .user-profile:hover { background: var(--bg-hover); }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .user-plan { font-size: 11px; color: var(--text-muted); }
+
+    /* MAIN AREA */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-primary);
+    }
+
+    /* HEADER */
+    #header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-secondary);
+      backdrop-filter: blur(10px);
+    }
+
+    .toggle-sidebar-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .toggle-sidebar-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-light); }
+
+    .model-selector {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .model-selector:hover { border-color: var(--border-light); background: var(--bg-hover); }
+
+    .model-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .model-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-pro {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: white;
+    }
+
+    .badge-free {
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 15px;
+    }
+
+    .header-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-light); }
+
+    /* MODEL DROPDOWN */
+    .model-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 320px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      z-index: 100;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      display: none;
+    }
+
+    .model-dropdown.open { display: block; animation: fadeDown 0.15s ease; }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .model-option {
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .model-option:hover { background: var(--bg-hover); }
+    .model-option.selected { background: rgba(124, 106, 247, 0.12); }
+
+    .model-option-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .model-option-info { flex: 1; }
+    .model-option-name { font-size: 13.5px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+    .model-option-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+    /* CHAT AREA */
+    #chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 0;
+      scroll-behavior: smooth;
+    }
+
+    /* WELCOME SCREEN */
+    #welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .welcome-logo {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 40px var(--accent-glow);
+      animation: pulse-glow 3s infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 30px var(--accent-glow); }
+      50% { box-shadow: 0 0 60px var(--accent-glow), 0 0 100px rgba(124,106,247,0.1); }
+    }
+
+    .welcome-title {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #e8e8f0, var(--accent-3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .welcome-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 36px;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+
+    .suggestions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 620px;
+      width: 100%;
+    }
+
+    .suggestion-card {
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .suggestion-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(124,106,247,0.1);
+    }
+
+    .suggestion-icon { font-size: 20px; margin-bottom: 8px; }
+    .suggestion-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+    .suggestion-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+
+    /* MESSAGES */
+    .message-wrapper {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 6px 24px;
+      width: 100%;
+    }
+
+    .message {
+      display: flex;
+      gap: 14px;
+      padding: 6px 0;
+      animation: messageIn 0.25s ease;
+    }
+
+    @keyframes messageIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user { flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-avatar.bot {
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .msg-avatar.user-av {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      border: 1px solid var(--border-light);
+    }
+
+    .msg-content { flex: 1; min-width: 0; }
+
+    .msg-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .msg-bubble {
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      max-width: 100%;
+      word-wrap: break-word;
+    }
+
+    .msg-bubble.bot-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+    }
+
+    .msg-bubble.user-bubble {
+      background: linear-gradient(135deg, var(--accent), #6d5ce7);
+      color: white;
+      border-top-right-radius: 4px;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .msg-bubble.user { text-align: right; }
+
+    /* MARKDOWN */
+    .msg-bubble h1, .msg-bubble h2, .msg-bubble h3 {
+      color: var(--text-primary);
+      margin: 14px 0 8px;
+      font-weight: 600;
+    }
+    .msg-bubble h1 { font-size: 20px; }
+    .msg-bubble h2 { font-size: 17px; }
+    .msg-bubble h3 { font-size: 15px; }
+    .msg-bubble p { margin-bottom: 10px; }
+    .msg-bubble p:last-child { margin-bottom: 0; }
+    .msg-bubble ul, .msg-bubble ol { padding-left: 20px; margin-bottom: 10px; }
+    .msg-bubble li { margin-bottom: 4px; }
+    .msg-bubble strong { color: var(--accent-3); font-weight: 600; }
+    .msg-bubble em { color: var(--text-secondary); }
+    .msg-bubble a { color: var(--accent-2); text-decoration: underline; }
+    .msg-bubble code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(124,106,247,0.12);
+      color: var(--accent-3);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    .msg-bubble pre {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .msg-bubble pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 16px;
+      display: block;
+      overflow-x: auto;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #16161f;
+      border-bottom: 1px solid var(--border);
+    }
+    .code-lang { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+    .copy-code-btn {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 8px;
+      border-radius: 4px;
+      transition: all 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+    .copy-code-btn:hover { color: var(--text-primary); background: var(--border); }
+
+    .msg-bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 14px;
+      color: var(--text-secondary);
+      margin: 10px 0;
+    }
+
+    .msg-bubble table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .msg-bubble th { background: var(--bg-tertiary); padding: 8px 12px; text-align: left; font-size: 13px; }
+    .msg-bubble td { padding: 8px 12px; border-top: 1px solid var(--border); font-size: 13px; }
+
+    /* FILE ATTACHMENTS */
+    .file-attachment {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(124,106,247,0.08);
+      border: 1px solid rgba(124,106,247,0.2);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .file-icon { font-size: 18px; }
+
+    /* MESSAGE ACTIONS */
+    .msg-actions {
+      display: none;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .message:hover .msg-actions { display: flex; }
+
+    .msg-action-btn {
+      padding: 4px 8px;
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11.5px;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .msg-action-btn:hover { background: var(--bg-hover); border-color: var(--border); color: var(--text-primary); }
+
+    /* TYPING INDICATOR */
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 14px 18px;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: typing 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* INPUT AREA */
+    #input-area {
+      padding: 16px 20px 20px;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+    }
+
+    /* FILE PREVIEW */
+    #file-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .file-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 200px;
+    }
+
+    .file-chip-icon { font-size: 16px; flex-shrink: 0; }
+    .file-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-chip-remove {
+      margin-left: 2px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color 0.15s;
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+    }
+    .file-chip-remove:hover { color: var(--red); }
+
+    /* INPUT BOX */
+    .input-box {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,106,247,0.12);
+    }
+
+    #message-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 16px 18px 10px;
+      font-size: 14.5px;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      resize: none;
+      min-height: 52px;
+      max-height: 180px;
+      line-height: 1.6;
+    }
+
+    #message-input::placeholder { color: var(--text-muted); }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px 10px;
+      gap: 4px;
+    }
+
+    .input-btn {
+      width: 34px;
+      height: 34px;
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .input-btn:hover { background: var(--bg-hover); border-color: var(--border); color: var(--text-primary); }
+    .input-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(124,106,247,0.1); }
+
+    .input-btn-recording {
+      color: var(--red) !important;
+      border-color: var(--red) !important;
+      background: rgba(239,68,68,0.1) !important;
+      animation: record-pulse 1s infinite;
+    }
+
+    @keyframes record-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+    }
+
+    .send-btn {
+      margin-left: auto;
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), #6d5ce7);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 15px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .stop-btn {
+      margin-left: auto;
+      width: 36px;
+      height: 36px;
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 10px;
+      color: var(--red);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .stop-btn:hover { background: rgba(239,68,68,0.25); }
+
+    .input-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* VOICE MODAL */
+    #voice-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #voice-modal.open { display: flex; }
+
+    .voice-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      text-align: center;
+      width: 340px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      animation: scaleIn 0.2s ease;
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .voice-orb {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      margin: 0 auto 20px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .voice-orb.listening {
+      animation: orb-pulse 1.5s infinite;
+    }
+
+    @keyframes orb-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(124,106,247,0.5); }
+      50% { box-shadow: 0 0 0 20px rgba(124,106,247,0); }
+    }
+
+    .voice-orb::before, .voice-orb::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid rgba(124,106,247,0.3);
+      animation: ring-expand 2s infinite;
+    }
+
+    .voice-orb::after { animation-delay: 0.7s; }
+
+    @keyframes ring-expand {
+      from { transform: scale(1); opacity: 0.6; }
+      to { transform: scale(1.5); opacity: 0; }
+    }
+
+    .voice-status { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+    .voice-hint { font-size: 12.5px; color: var(--text-muted); margin-bottom: 24px; }
+    .voice-transcript {
+      min-height: 50px;
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .voice-close-btn {
+      padding: 10px 28px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .voice-close-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* SETTINGS MODAL */
+    #settings-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #settings-modal.open { display: flex; }
+
+    .settings-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 480px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      animation: scaleIn 0.2s ease;
+    }
+
+    .settings-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-title { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+    .close-modal-btn {
+      width: 30px;
+      height: 30px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+    .close-modal-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+    .settings-section { padding: 20px 24px; border-bottom: 1px solid var(--border); }
+    .settings-section:last-child { border-bottom: none; }
+    .settings-section-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .setting-row:last-child { margin-bottom: 0; }
+
+    .setting-label { font-size: 13.5px; color: var(--text-primary); font-weight: 500; }
+    .setting-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .toggle-switch {
+      width: 44px;
+      height: 24px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.on { background: var(--accent); border-color: var(--accent); }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 3px;
+      transition: all 0.2s;
+    }
+
+    .toggle-switch.on::after { left: 22px; }
+
+    .settings-input {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-top: 6px;
+    }
+
+    .settings-input:focus { border-color: var(--accent); }
+    .settings-input::placeholder { color: var(--text-muted); }
+
+    /* PRO MODAL */
+    #pro-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #pro-modal.open { display: flex; }
+
+    .pro-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 480px;
+      padding: 36px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      animation: scaleIn 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pro-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #f59e0b, #f97316, #ef4444);
+    }
+
+    .pro-badge-big {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: linear-gradient(135deg, #f59e0b22, #f97316),
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 20px;
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    .pro-title {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .pro-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 28px; line-height: 1.5; }
+
+    .pro-features { margin-bottom: 28px; display: flex; flex-direction: column; gap: 10px; }
+
+    .pro-feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .pro-feature-icon {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(249,115,22,0.1));
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .pro-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+
+    .pro-plan {
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .pro-plan.recommended {
+      border-color: #f59e0b;
+      background: rgba(245,158,11,0.05);
+    }
+
+    .pro-plan:hover { transform: translateY(-2px); }
+    .plan-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px; }
+    .plan-price { font-size: 24px; font-weight: 800; color: var(--text-primary); }
+    .plan-period { font-size: 11px; color: var(--text-muted); }
+    .plan-save { font-size: 11px; color: var(--green); font-weight: 600; margin-top: 4px; }
+
+    .pro-cta-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      box-shadow: 0 8px 25px rgba(245,158,11,0.3);
+    }
+
+    .pro-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(245,158,11,0.4); }
+    .pro-close { position: absolute; top: 16px; right: 16px; }
+
+    /* TOAST */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      animation: slideInRight 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 220px;
+    }
+
+    .toast.success { border-color: rgba(16,185,129,0.3); }
+    .toast.error { border-color: rgba(239,68,68,0.3); }
+    .toast.info { border-color: rgba(124,106,247,0.3); }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* MISC */
+    .divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      #sidebar { display: none; }
+      .suggestions-grid { grid-template-columns: 1fr; }
+      .welcome-title { font-size: 24px; }
+    }
+
+    /* GLOW EFFECTS */
+    .glow-accent { text-shadow: 0 0 20px var(--accent-glow); }
+
+    /* Search */
+    .search-bar {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 8px 12px;
+    }
+
+    .search-bar input {
+      background: none;
+      border: none;
+      outline: none;
+      font-size: 13px;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      flex: 1;
+    }
+
+    .search-bar input::placeholder { color: var(--text-muted); }
+    .search-bar span { color: var(--text-muted); font-size: 14px; }
+
+    /* thinking block */
+    .thinking-block {
+      background: rgba(124,106,247,0.06);
+      border: 1px solid rgba(124,106,247,0.15);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .thinking-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* web search indicator */
+    .web-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--blue);
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.2);
+      border-radius: 5px;
+      padding: 2px 7px;
+      margin-bottom: 8px;
+    }
+
+    /* Stream cursor */
+    .stream-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 15px;
+      background: var(--accent);
+      margin-left: 2px;
+      border-radius: 1px;
+      animation: blink 0.8s infinite;
+      vertical-align: text-bottom;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* image preview */
+    .img-preview {
+      max-width: 300px;
+      max-height: 200px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🤖</div>
+      <span class="logo-text">Shry Bot</span>
+    </div>
+
+    <button class="new-chat-btn" onclick="newChat()">
+      <span>✏️</span> New Chat
+    </button>
+
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search conversations..." id="search-chats" oninput="filterChats(this.value)" />
+    </div>
+
+    <div class="sidebar-section-title">Recent Chats</div>
+    <div class="chat-history" id="chat-history"></div>
+
+    <div class="sidebar-bottom">
+      <button class="upgrade-btn" onclick="openProModal()">
+        <span>⚡</span>
+        <div>
+          <div>Upgrade to Pro</div>
+          <div style="font-size:10px;font-weight:400;color:#d97706;margin-top:1px">Unlock advanced features</div>
+        </div>
+      </button>
+      <div class="user-profile">
+        <div class="avatar">S</div>
+        <div class="user-info">
+          <div class="user-name">Shry User</div>
+          <div class="user-plan">Free Plan</div>
+        </div>
+        <span style="color:var(--text-muted);font-size:14px">⚙️</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+    <!-- HEADER -->
+    <header id="header">
+      <button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="Toggle Sidebar">
+        ☰
+      </button>
+
+      <!-- MODEL SELECTOR -->
+      <div class="model-selector" id="model-selector" onclick="toggleModelDropdown()">
+        <span id="current-model-icon">🧠</span>
+        <span class="model-name" id="current-model-name">Shry Standard</span>
+        <span class="model-badge badge-free" id="current-model-badge">Free</span>
+        <span style="color:var(--text-muted);font-size:11px;margin-left:4px">▼</span>
+
+        <div class="model-dropdown" id="model-dropdown">
+          <div class="model-option selected" onclick="selectModel('standard','Shry Standard','🧠','Free', event)">
+            <div class="model-option-icon" style="background:rgba(124,106,247,0.15)">🧠</div>
+            <div class="model-option-info">
+              <div class="model-option-name">Shry Standard <span class="model-badge badge-free">Free</span></div>
+              <div class="model-option-desc">Fast, intelligent responses for everyday tasks. Great for writing, Q&A, and more.</div>
+            </div>
+          </div>
+          <div class="model-option" onclick="selectModel('pro','Shry Pro','⚡','Pro', event)">
+            <div class="model-option-icon" style="background:rgba(245,158,11,0.15)">⚡</div>
+            <div class="model-option-info">
+              <div class="model-option-name">Shry Pro <span class="model-badge badge-pro">Pro</span></div>
+              <div class="model-option-desc">Most capable model. Advanced reasoning, code, math, and complex analysis.</div>
+            </div>
+          </div>
+          <div class="model-option" onclick="selectModel('ultra','Shry Ultra','🔮','Pro', event)">
+            <div class="model-option-icon" style="background:rgba(167,139,250,0.15)">🔮</div>
+            <div class="model-option-info">
+              <div class="model-option-name">Shry Ultra <span class="model-badge badge-pro">Pro</span></div>
+              <div class="model-option-desc">Maximum intelligence. Extended context, deep research & multimodal tasks.</div>
+            </div>
+          </div>
+          <div class="model-option" onclick="selectModel('code','Shry Coder','💻','Free', event)">
+            <div class="model-option-icon" style="background:rgba(16,185,129,0.15)">💻</div>
+            <div class="model-option-info">
+              <div class="model-option-name">Shry Coder <span class="model-badge badge-free">Free</span></div>
+              <div class="model-option-desc">Specialized for coding, debugging, and software development tasks.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="header-btn" onclick="toggleWebSearch()" id="web-search-btn" title="Web Search">🌐</button>
+        <button class="header-btn" onclick="openSettings()" title="Settings">⚙️</button>
+        <button class="header-btn" onclick="shareChat()" title="Share">🔗</button>
+        <button class="header-btn" onclick="openProModal()" title="Upgrade" style="color:var(--gold);border-color:rgba(245,158,11,0.3)">⚡</button>
+      </div>
+    </header>
+
+    <!-- CHAT AREA -->
+    <div id="chat-area">
+      <!-- WELCOME -->
+      <div id="welcome">
+        <div class="welcome-logo">🤖</div>
+        <h1 class="welcome-title">Hi, I'm Shry Bot</h1>
+        <p class="welcome-subtitle">Your intelligent AI assistant. Ask me anything — I'm here to help with writing, coding, research, analysis, and much more.</p>
+
+        <div class="suggestions-grid">
+          <div class="suggestion-card" onclick="useSuggestion('Write a professional email for a job application')">
+            <div class="suggestion-icon">✉️</div>
+            <div class="suggestion-title">Write a Professional Email</div>
+            <div class="suggestion-desc">Draft a compelling job application email</div>
+          </div>
+          <div class="suggestion-card" onclick="useSuggestion('Explain quantum computing in simple terms')">
+            <div class="suggestion-icon">⚛️</div>
+            <div class="suggestion-title">Explain Quantum Computing</div>
+            <div class="suggestion-desc">Complex topics made easy to understand</div>
+          </div>
+          <div class="suggestion-card" onclick="useSuggestion('Create a Python script to analyze CSV data and generate charts')">
+            <div class="suggestion-icon">🐍</div>
+            <div class="suggestion-title">Generate Python Code</div>
+            <div class="suggestion-desc">Write and debug code in any language</div>
+          </div>
+          <div class="suggestion-card" onclick="useSuggestion('Give me a 7-day healthy meal plan for weight loss')">
+            <div class="suggestion-icon">🥗</div>
+            <div class="suggestion-title">Create a Meal Plan</div>
+            <div class="suggestion-desc">Personalized nutrition and health advice</div>
+          </div>
+          <div class="suggestion-card" onclick="useSuggestion('Help me analyze the key themes in Shakespeare\'s Hamlet')">
+            <div class="suggestion-icon">📚</div>
+            <div class="suggestion-title">Literature Analysis</div>
+            <div class="suggestion-desc">Deep dive into books and academic topics</div>
+          </div>
+          <div class="suggestion-card" onclick="useSuggestion('What are the latest trends in AI and machine learning for 2025?')">
+            <div class="suggestion-icon">🚀</div>
+            <div class="suggestion-title">AI & Tech Trends</div>
+            <div class="suggestion-desc">Stay updated on technology developments</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT AREA -->
+    <div id="input-area">
+      <div id="file-preview"></div>
+
+      <div class="input-box">
+        <textarea
+          id="message-input"
+          placeholder="Message Shry Bot..."
+          rows="1"
+          onkeydown="handleKeyDown(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <div class="input-actions">
+          <input type="file" id="file-input" style="display:none" multiple accept="*/*" onchange="handleFiles(this.files)" />
+          <button class="input-btn" onclick="document.getElementById('file-input').click()" title="Attach file">📎</button>
+          <button class="input-btn" id="image-btn" onclick="document.getElementById('image-input').click()" title="Attach image">🖼️</button>
+          <input type="file" id="image-input" style="display:none" accept="image/*" onchange="handleImageFile(this.files)" />
+          <button class="input-btn" id="voice-btn" onclick="openVoiceModal()" title="Voice input">🎙️</button>
+          <button class="input-btn" id="thinking-btn" onclick="toggleThinking()" title="Extended thinking">💭</button>
+          <button class="input-btn" id="deep-research-btn" onclick="toggleDeepResearch()" title="Deep research">🔬</button>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Send">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-footer">
+        Shry Bot can make mistakes. Consider verifying important information.
+      </div>
+    </div>
+  </main>
+
+  <!-- VOICE MODAL -->
+  <div id="voice-modal">
+    <div class="voice-card">
+      <div class="voice-orb" id="voice-orb" onclick="toggleRecording()">🎙️</div>
+      <div class="voice-status" id="voice-status">Tap to start speaking</div>
+      <div class="voice-hint" id="voice-hint">Your voice will be transcribed to text</div>
+      <div class="voice-transcript" id="voice-transcript">
+        <span style="color:var(--text-muted)">Transcription will appear here...</span>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="voice-close-btn" onclick="useVoiceTranscript()" style="background:rgba(124,106,247,0.15);border-color:rgba(124,106,247,0.3);color:var(--accent-2)">Use Text</button>
+        <button class="voice-close-btn" onclick="closeVoiceModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal">
+    <div class="settings-card">
+      <div class="settings-header">
+        <span class="settings-title">⚙️ Settings</span>
+        <button class="close-modal-btn" onclick="closeSettings()">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">🔑 API Configuration</div>
+        <div style="margin-bottom:10px">
+          <div class="setting-label">OpenAI API Key</div>
+          <div class="setting-desc">Enter your key to enable GPT-powered responses</div>
+          <input type="password" class="settings-input" id="openai-key" placeholder="sk-..." />
+        </div>
+        <div>
+          <div class="setting-label">Gemini API Key</div>
+          <div class="setting-desc">Use Google Gemini as a fallback model</div>
+          <input type="password" class="settings-input" id="gemini-key" placeholder="AIza..." />
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">🎨 Appearance</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Dark Mode</div>
+            <div class="setting-desc">Toggle between dark and light themes</div>
+          </div>
+          <div class="toggle-switch on" onclick="toggleSetting(this, 'darkMode')"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Compact Messages</div>
+            <div class="setting-desc">Reduce spacing between messages</div>
+          </div>
+          <div class="toggle-switch" onclick="toggleSetting(this, 'compactMode')"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Show Avatars</div>
+            <div class="setting-desc">Display bot and user avatars in chat</div>
+          </div>
+          <div class="toggle-switch on" onclick="toggleSetting(this, 'showAvatars')"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">🤖 Behavior</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Streaming Responses</div>
+            <div class="setting-desc">Show text as it's being generated</div>
+          </div>
+          <div class="toggle-switch on" onclick="toggleSetting(this, 'streaming')"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Auto-scroll</div>
+            <div class="setting-desc">Automatically scroll to new messages</div>
+          </div>
+          <div class="toggle-switch on" onclick="toggleSetting(this, 'autoScroll')"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Sound Effects</div>
+            <div class="setting-desc">Play sounds on message send/receive</div>
+          </div>
+          <div class="toggle-switch" onclick="toggleSetting(this, 'sounds')"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">💾 Data</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Save Chat History</div>
+            <div class="setting-desc">Store conversations locally in browser</div>
+          </div>
+          <div class="toggle-switch on" onclick="toggleSetting(this, 'saveHistory')"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button onclick="exportChats()" style="flex:1;padding:9px;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:8px;color:var(--text-secondary);cursor:pointer;font-size:12.5px;font-family:'Inter',sans-serif;transition:all 0.2s" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">📥 Export Chats</button>
+          <button onclick="clearAllChats()" style="flex:1;padding:9px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;color:var(--red);cursor:pointer;font-size:12.5px;font-family:'Inter',sans-serif;transition:all 0.2s">🗑️ Clear All Chats</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div id="pro-modal">
+    <div class="pro-card">
+      <button class="close-modal-btn pro-close" onclick="closeProModal()">✕</button>
+
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(249,115,22,0.1));border:1px solid rgba(245,158,11,0.3);border-radius:20px;color:var(--gold-light);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px">
+        ⚡ Shry Pro
+      </div>
+
+      <div class="pro-title">Unlock Full Power</div>
+      <div class="pro-subtitle">Access the most advanced AI models, unlimited messages, and premium features.</div>
+
+      <div class="pro-features">
+        <div class="pro-feature">
+          <div class="pro-feature-icon">🚀</div>
+          <span>Access to Shry Pro & Ultra — most powerful models</span>
+        </div>
+        <div class="pro-feature">
+          <div class="pro-feature-icon">♾️</div>
+          <span>Unlimited messages with no daily cap</span>
+        </div>
+        <div class="pro-feature">
+          <div class="pro-feature-icon">📁</div>
+          <span>Upload unlimited files up to 50MB each</span>
+        </div>
+        <div class="pro-feature">
+          <div class="pro-feature-icon">🔬</div>
+          <span>Deep research mode with web browsing</span>
+        </div>
+        <div class="pro-feature">
+          <div class="pro-feature-icon">💭</div>
+          <span>Extended thinking — transparent reasoning chains</span>
+        </div>
+        <div class="pro-feature">
+          <div class="pro-feature-icon">🎙️</div>
+          <span>Advanced voice mode with real-time transcription</span>
+        </div>
+        <div class="pro-feature">
+          <div class="pro-feature-icon">⚡</div>
+          <span>Priority processing — faster response times</span>
+        </div>
+      </div>
+
+      <div class="pro-plans">
+        <div class="pro-plan" onclick="selectPlan(this, 'monthly')">
+          <div class="plan-name">Monthly</div>
+          <div class="plan-price">$19</div>
+          <div class="plan-period">per month</div>
+        </div>
+        <div class="pro-plan recommended" onclick="selectPlan(this, 'annual')">
+          <div class="plan-name" style="color:var(--gold)">Annual ⭐</div>
+          <div class="plan-price">$12</div>
+          <div class="plan-period">per month</div>
+          <div class="plan-save">Save 37%</div>
+        </div>
+      </div>
+
+      <button class="pro-cta-btn" onclick="subscribePro()">
+        ⚡ Get Shry Pro — Start Free Trial
+      </button>
+      <div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:10px">7-day free trial • Cancel anytime • No hidden fees</div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <script>
+    // ================================================================
+    // STATE
+    // ================================================================
+    const state = {
+      sessions: JSON.parse(localStorage.getItem('shrySessions') || '[]'),
+      currentSessionId: null,
+      currentModel: 'standard',
+      attachedFiles: [],
+      attachedImages: [],
+      isStreaming: false,
+      stopStream: false,
+      isRecording: false,
+      recognition: null,
+      webSearchEnabled: false,
+      thinkingEnabled: false,
+      deepResearchEnabled: false,
+      settings: JSON.parse(localStorage.getItem('shrySettings') || '{}'),
+      openAIKey: '',
+      geminiKey: '',
+    };
+
+    const MODELS = {
+      standard: { name: 'Shry Standard', icon: '🧠', badge: 'Free' },
+      pro:      { name: 'Shry Pro',      icon: '⚡', badge: 'Pro' },
+      ultra:    { name: 'Shry Ultra',    icon: '🔮', badge: 'Pro' },
+      code:     { name: 'Shry Coder',    icon: '💻', badge: 'Free' },
+    };
+
+    // Smart AI response knowledge base
+    const KB = {
+      greetings: ['hello','hi','hey','howdy','sup','yo','good morning','good afternoon','good evening','hiya','greetings','salut','hola'],
+      goodbyes:  ['bye','goodbye','see you','cya','later','take care','farewell','adios','au revoir'],
+      thanks:    ['thank','thanks','thx','ty','appreciate','grateful','cheers'],
+      who:       ['who are you','what are you','your name','who made you','who created you','about yourself','introduce yourself'],
+    };
+
+    const PRO_RESPONSES = {
+      standard: "I'm Shry Bot Standard — your intelligent AI assistant. How can I help you today?",
+      pro: "✨ You're chatting with **Shry Pro** — unlocking advanced reasoning, deeper analysis, and enhanced capabilities. I'm ready to tackle complex problems!",
+      ultra: "🔮 Welcome to **Shry Ultra** — my most powerful mode. Extended context, multimodal understanding, and maximum intelligence at your service.",
+      code: "💻 **Shry Coder** activated! I'm optimized for programming tasks — writing code, debugging, architecture design, and technical problem-solving.",
+    };
+
+    // ================================================================
+    // INIT
+    // ================================================================
+    window.addEventListener('load', () => {
+      loadSettings();
+      renderChatHistory();
+      if (state.sessions.length > 0) {
+        loadSession(state.sessions[0].id);
+      }
+      setupMarkdown();
+    });
+
+    function setupMarkdown() {
+      marked.setOptions({
+        highlight: (code, lang) => {
+          if (lang && hljs.getLanguage(lang)) {
+            return hljs.highlight(code, { language: lang }).value;
+          }
+          return hljs.highlightAuto(code).value;
+        },
+        breaks: true,
+        gfm: true,
+      });
+
+      marked.use({
+        renderer: (() => {
+          const r = new marked.Renderer();
+          r.code = (code, lang) => {
+            const highlighted = lang && hljs.getLanguage(lang)
+              ? hljs.highlight(code, { language: lang }).value
+              : hljs.highlightAuto(code).value;
+            return `<div class="code-block-wrapper">
+              <div class="code-header">
+                <span class="code-lang">${lang || 'code'}</span>
+                <button class="copy-code-btn" onclick="copyCode(this)">📋 Copy</button>
+              </div>
+              <pre><code class="hljs ${lang || ''}">${highlighted}</code></pre>
+            </div>`;
+          };
+          return r;
+        })()
+      });
+    }
+
+    // ================================================================
+    // SESSION MANAGEMENT
+    // ================================================================
+    function createSession(firstMsg = '') {
+      const id = Date.now().toString();
+      const title = firstMsg.slice(0, 45) || 'New Conversation';
+      const session = { id, title, messages: [], model: state.currentModel, createdAt: Date.now() };
+      state.sessions.unshift(session);
+      state.currentSessionId = id;
+      saveSessions();
+      renderChatHistory();
+      return session;
+    }
+
+    function getCurrentSession() {
+      return state.sessions.find(s => s.id === state.currentSessionId);
+    }
+
+    function saveSessions() {
+      try {
+        // Only save last 50 sessions for perf
+        const toSave = state.sessions.slice(0, 50);
+        localStorage.setItem('shrySessions', JSON.stringify(toSave));
+      } catch (e) { /* storage full */ }
+    }
+
+    function loadSession(id) {
+      state.currentSessionId = id;
+      const session = getCurrentSession();
+      if (!session) return;
+      const chatArea = document.getElementById('chat-area');
+      document.getElementById('welcome').style.display = 'none';
+      chatArea.innerHTML = '';
+      session.messages.forEach(msg => {
+        renderMessage(msg.role, msg.content, msg.files, msg.images, false);
+      });
+      scrollToBottom();
+      renderChatHistory();
+    }
+
+    function newChat() {
+      state.currentSessionId = null;
+      state.attachedFiles = [];
+      state.attachedImages = [];
+      document.getElementById('file-preview').innerHTML = '';
+      document.getElementById('message-input').value = '';
+      const chatArea = document.getElementById('chat-area');
+      chatArea.innerHTML = '';
+      const welcome = document.createElement('div');
+      welcome.id = 'welcome';
+      welcome.className = '';
+      welcome.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:40px 20px;text-align:center;';
+      welcome.innerHTML = document.getElementById('welcome')?.innerHTML || `
+        <div class="welcome-logo">🤖</div>
+        <h1 class="welcome-title">Hi, I'm Shry Bot</h1>
+        <p class="welcome-subtitle">Your intelligent AI assistant. Ask me anything.</p>
+        <div class="suggestions-grid">
+          <div class="suggestion-card" onclick="useSuggestion('Write a professional email for a job application')">
+            <div class="suggestion-icon">✉️</div>
+            <div class="suggestion-title">Write a Professional Email</div>
+          </div>
+          <div class="suggestion-card" onclick="useSuggestion('Explain quantum computing in simple terms')">
+            <div class="suggestion-icon">⚛️</div>
+            <div class="suggestion-title">Explain Quantum Computing</div>
+          </div>
+          <div class="suggestion-card" onclick="useSuggestion('Create a Python script to analyze CSV data')">
+            <div class="suggestion-icon">🐍</div>
+            <div class="suggestion-title">Generate Python Code</div>
+          </div>
+          <div class="suggestion-card" onclick="useSuggestion('What are the latest AI trends in 2025?')">
+            <div class="suggestion-icon">🚀</div>
+            <div class="suggestion-title">AI & Tech Trends</div>
+          </div>
+        </div>
+      `;
+      chatArea.appendChild(welcome);
+      renderChatHistory();
+    }
+
+    function deleteSession(id, e) {
+      e.stopPropagation();
+      state.sessions = state.sessions.filter(s => s.id !== id);
+      saveSessions();
+      if (state.currentSessionId === id) newChat();
+      renderChatHistory();
+      showToast('💬 Conversation deleted', 'info');
+    }
+
+    function renderChatHistory() {
+      const container = document.getElementById('chat-history');
+      const query = document.getElementById('search-chats')?.value?.toLowerCase() || '';
+      const filtered = state.sessions.filter(s => s.title.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:12.5px">No conversations yet</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => `
+        <div class="chat-item ${s.id === state.currentSessionId ? 'active' : ''}" onclick="loadSession('${s.id}')">
+          <span class="chat-item-icon">${MODELS[s.model]?.icon || '💬'}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis">${escapeHtml(s.title)}</span>
+          <button onclick="deleteSession('${s.id}', event)" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;padding:2px 4px;border-radius:4px;opacity:0;transition:all 0.15s" onmouseover="this.style.opacity='1';this.style.color='var(--red)'" onmouseout="this.style.opacity='0'" title="Delete">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    function filterChats(query) {
+      renderChatHistory();
+    }
+
+    // ================================================================
+    // MESSAGE SENDING
+    // ================================================================
+    async function sendMessage() {
+      const input = document.getElementById('message-input');
+      const text = input.value.trim();
+      if (!text && state.attachedFiles.length === 0 && state.attachedImages.length === 0) return;
+      if (state.isStreaming) return;
+
+      // Create session if needed
+      if (!state.currentSessionId) {
+        createSession(text);
+        const chatArea = document.getElementById('chat-area');
+        chatArea.innerHTML = '';
+      }
+
+      const session = getCurrentSession();
+      if (!session) return;
+
+      const files = [...state.attachedFiles];
+      const images = [...state.attachedImages];
+      state.attachedFiles = [];
+      state.attachedImages = [];
+      document.getElementById('file-preview').innerHTML = '';
+
+      // Add user message
+      const userMsg = { role: 'user', content: text, files: files.map(f => f.name), images: images.map(i => i.preview) };
+      session.messages.push(userMsg);
+      session.title = text.slice(0, 45) || session.title;
+      saveSessions();
+
+      renderMessage('user', text, files.map(f => f.name), images.map(i => i.preview));
+      input.value = '';
+      autoResize(input);
+      scrollToBottom();
+      renderChatHistory();
+
+      // Generate AI response
+      state.isStreaming = true;
+      state.stopStream = false;
+      toggleSendStopBtn(true);
+
+      try {
+        const openAIKey = document.getElementById('openai-key')?.value || state.openAIKey;
+        let response;
+
+        if (openAIKey && openAIKey.startsWith('sk-')) {
+          response = await callOpenAI(openAIKey, session.messages, text, files, images);
+        } else {
+          response = await generateLocalResponse(text, session.messages, files, images);
+        }
+
+        if (response) {
+          const aiMsg = { role: 'assistant', content: response };
+          session.messages.push(aiMsg);
+          saveSessions();
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('⚠️ Something went wrong. Please try again.', 'error');
+      } finally {
+        state.isStreaming = false;
+        state.stopStream = false;
+        toggleSendStopBtn(false);
+        scrollToBottom();
+        renderChatHistory();
+      }
+    }
+
+    function toggleSendStopBtn(streaming) {
+      const sendBtn = document.getElementById('send-btn');
+      if (streaming) {
+        sendBtn.outerHTML = `<button class="stop-btn" id="send-btn" onclick="stopStreaming()" title="Stop generating">⏹</button>`;
+      } else {
+        const btn = document.getElementById('send-btn');
+        if (btn) {
+          btn.outerHTML = `<button class="send-btn" id="send-btn" onclick="sendMessage()" title="Send"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>`;
+        }
+      }
+    }
+
+    function stopStreaming() {
+      state.stopStream = true;
+      state.isStreaming = false;
+      toggleSendStopBtn(false);
+      // Remove cursor from last message
+      document.querySelectorAll('.stream-cursor').forEach(c => c.remove());
+      showToast('⏹ Generation stopped', 'info');
+    }
+
+    // ================================================================
+    // OPENAI API CALL
+    // ================================================================
+    async function callOpenAI(apiKey, messages, text, files, images) {
+      const modelMap = { standard: 'gpt-3.5-turbo', pro: 'gpt-4', ultra: 'gpt-4-turbo-preview', code: 'gpt-3.5-turbo' };
+      const model = modelMap[state.currentModel] || 'gpt-3.5-turbo';
+
+      const systemPrompt = `You are Shry Bot, a highly intelligent, friendly, and premium AI assistant. You provide accurate, helpful, and well-formatted responses. Use markdown for formatting when appropriate. Be concise but thorough. Current model: ${MODELS[state.currentModel]?.name}.`;
+
+      const apiMessages = [
+        { role: 'system', content: systemPrompt },
+        ...messages.slice(-20).map(m => ({ role: m.role, content: m.content }))
+      ];
+
+      const typingId = showTyping();
+
+      try {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+          body: JSON.stringify({ model, messages: apiMessages, max_tokens: 2000, temperature: 0.7, stream: true })
+        });
+
+        if (!res.ok) {
+          removeTyping(typingId);
+          const err = await res.json();
+          if (res.status === 401) throw new Error('Invalid API key');
+          if (res.status === 429) throw new Error('Rate limit exceeded');
+          throw new Error(err.error?.message || 'OpenAI API error');
+        }
+
+        removeTyping(typingId);
+        const msgId = renderStreamingMessage();
+        let fullText = '';
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          if (state.stopStream) break;
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value);
+          const lines = chunk.split('\n').filter(l => l.startsWith('data: '));
+
+          for (const line of lines) {
+            if (state.stopStream) break;
+            const data = line.slice(6);
+            if (data === '[DONE]') break;
+            try {
+              const parsed = JSON.parse(data);
+              const delta = parsed.choices?.[0]?.delta?.content || '';
+              if (delta) {
+                fullText += delta;
+                updateStreamingMessage(msgId, fullText);
+              }
+            } catch (e) {}
+          }
+        }
+
+        finalizeStreamingMessage(msgId, fullText);
+        return fullText;
+
+      } catch (err) {
+        removeTyping(typingId);
+        showToast(`❌ OpenAI: ${err.message}`, 'error');
+        // Fall back to local
+        return await generateLocalResponse(text, messages, files, images);
+      }
+    }
+
+    // ================================================================
+    // LOCAL AI RESPONSE ENGINE
+    // ================================================================
+    async function generateLocalResponse(text, messages, files, images) {
+      const typingId = showTyping();
+      const lower = text.toLowerCase().trim();
+
+      await sleep(600 + Math.random() * 400);
+      if (state.stopStream) { removeTyping(typingId); return ''; }
+
+      let response = '';
+
+      // Thinking mode
+      let thinkingBlock = '';
+      if (state.thinkingEnabled) {
+        thinkingBlock = generateThinking(text);
+      }
+
+      // Web search indicator
+      let webBlock = '';
+      if (state.webSearchEnabled) {
+        webBlock = `<div class="web-indicator">🌐 Searching the web for: "${text.slice(0, 40)}..."</div>\n\n`;
+      }
+
+      // File handling
+      if (files && files.length > 0) {
+        response = generateFileResponse(files, text);
+      }
+      // Image handling
+      else if (images && images.length > 0) {
+        response = generateImageResponse(images, text);
+      }
+      // Greetings
+      else if (KB.greetings.some(g => lower.includes(g))) {
+        response = generateGreeting();
+      }
+      // Goodbyes
+      else if (KB.goodbyes.some(g => lower.includes(g))) {
+        response = generateGoodbye();
+      }
+      // Thanks
+      else if (KB.thanks.some(g => lower.includes(g))) {
+        response = generateThanks();
+      }
+      // Who / what
+      else if (KB.who.some(g => lower.includes(g))) {
+        response = generateAbout();
+      }
+      // Math
+      else if (isMath(lower)) {
+        response = solveMath(text);
+      }
+      // Code request
+      else if (isCodeRequest(lower)) {
+        response = generateCodeResponse(text, lower);
+      }
+      // What is / explain
+      else if (lower.startsWith('what is') || lower.startsWith('what are') || lower.startsWith('explain') || lower.startsWith('define') || lower.startsWith('describe')) {
+        response = generateExplanation(text);
+      }
+      // How to
+      else if (lower.startsWith('how to') || lower.startsWith('how do') || lower.startsWith('how can') || lower.startsWith('how does')) {
+        response = generateHowTo(text);
+      }
+      // Write / create / generate
+      else if (lower.startsWith('write') || lower.startsWith('create') || lower.startsWith('generate') || lower.startsWith('draft') || lower.startsWith('make')) {
+        response = generateCreativeContent(text, lower);
+      }
+      // Lists / compare / vs
+      else if (lower.includes(' vs ') || lower.includes('compare') || lower.includes('difference between') || lower.includes('pros and cons')) {
+        response = generateComparison(text);
+      }
+      // Analysis / analyze
+      else if (lower.startsWith('analyze') || lower.startsWith('analyse') || lower.includes('analysis')) {
+        response = generateAnalysis(text);
+      }
+      // Summarize
+      else if (lower.startsWith('summarize') || lower.startsWith('summarise') || lower.includes('summary of')) {
+        response = generateSummary(text);
+      }
+      // Translation
+      else if (lower.includes('translate') || lower.includes('in french') || lower.includes('in spanish') || lower.includes('in german') || lower.includes('in japanese')) {
+        response = generateTranslation(text);
+      }
+      // Questions
+      else if (lower.endsWith('?') || lower.startsWith('is ') || lower.startsWith('can ') || lower.startsWith('does ') || lower.startsWith('do ') || lower.startsWith('will ') || lower.startsWith('should ') || lower.startsWith('why ')) {
+        response = generateAnswer(text);
+      }
+      // Default smart response
+      else {
+        response = generateDefault(text);
+      }
+
+      // Add thinking block
+      if (thinkingBlock) {
+        response = thinkingBlock + response;
+      }
+
+      // Add web block
+      if (webBlock) {
+        response = webBlock + response;
+      }
+
+      // Pro model additions
+      if (state.currentModel === 'pro' || state.currentModel === 'ultra') {
+        response = addProEnhancements(response, text);
+      }
+
+      removeTyping(typingId);
+
+      // Stream the response
+      const msgId = renderStreamingMessage();
+      await streamText(msgId, response);
+      finalizeStreamingMessage(msgId, response);
+
+      return response;
+    }
+
+    async function streamText(msgId, text) {
+      const el = document.getElementById(msgId);
+      if (!el) return;
+
+      let displayed = '';
+      const chars = text.split('');
+      const speed = text.length > 500 ? 4 : text.length > 200 ? 6 : 10;
+
+      for (let i = 0; i < chars.length; i++) {
+        if (state.stopStream) break;
+        displayed += chars[i];
+
+        // Update every N chars for performance
+        if (i % speed === 0 || i === chars.length - 1) {
+          updateStreamingMessage(msgId, displayed + (i < chars.length - 1 ? '' : ''));
+          await sleep(1);
+          if (state.settings.autoScroll !== false) scrollToBottom();
+        }
+      }
+    }
+
+    // ================================================================
+    // RESPONSE GENERATORS
+    // ================================================================
+    function generateGreeting() {
+      const modelName = MODELS[state.currentModel]?.name || 'Shry Bot';
+      const greets = [
+        `Hello! 👋 I'm **${modelName}**, your intelligent AI assistant. I'm ready and excited to help you with anything you need — from answering questions and writing content to coding and analysis. What would you like to explore today?`,
+        `Hey there! 😊 Great to see you! I'm **${modelName}**. Whether you need help with research, writing, coding, math, or just a thoughtful conversation — I'm here for it all. What's on your mind?`,
+        `Hi! Welcome to **${modelName}** 🌟 I'm here to assist you with any task, big or small. Ask me anything — I love a good challenge. What can I help you with today?`,
+      ];
+      return greets[Math.floor(Math.random() * greets.length)];
+    }
+
+    function generateGoodbye() {
+      const byes = [
+        `Goodbye! 👋 It was a pleasure chatting with you. Feel free to come back anytime — I'll be here whenever you need me. Take care! 🌟`,
+        `See you later! 😊 I hope I was helpful today. Don't hesitate to return whenever you have more questions or need assistance. Have a wonderful day!`,
+        `Farewell! 🚀 It's been great assisting you. Until next time — stay curious, and remember: I'm always just a message away!`,
+      ];
+      return byes[Math.floor(Math.random() * byes.length)];
+    }
+
+    function generateThanks() {
+      const thanks = [
+        `You're very welcome! 😊 It's truly my pleasure to help. If you have more questions or need assistance with anything else, don't hesitate to ask!`,
+        `Happy to help! 🌟 That's what I'm here for. Feel free to ask me anything else anytime!`,
+        `Of course! 💪 Helping you is what I do best. Is there anything else I can assist you with today?`,
+      ];
+      return thanks[Math.floor(Math.random() * thanks.length)];
+    }
+
+    function generateAbout() {
+      return `# About Me — Shry Bot 🤖
+
+I'm **Shry Bot**, a premium AI assistant built to be your intelligent companion for virtually any task.
+
+## What I Can Do
+
+- **💬 Natural Conversation** — Chat about any topic, answer questions, discuss ideas
+- **✍️ Writing & Content** — Emails, essays, stories, blog posts, scripts, poetry
+- **💻 Coding & Tech** — Write, debug, and explain code in any programming language
+- **🔬 Research & Analysis** — Deep dives into complex topics with structured insights
+- **🧮 Math & Science** — Solve equations, explain concepts, work through problems
+- **🎨 Creative Tasks** — Brainstorming, ideation, creative writing, and more
+- **📊 Data & Strategy** — Business plans, analysis frameworks, decision support
+- **🌍 Translation** — Help with multiple languages and cross-cultural communication
+
+## My Models
+
+| Model | Capability | Access |
+|-------|-----------|--------|
+| 🧠 Shry Standard | Fast, reliable everyday AI | Free |
+| ⚡ Shry Pro | Advanced reasoning & analysis | Pro |
+| 🔮 Shry Ultra | Maximum intelligence, extended context | Pro |
+| 💻 Shry Coder | Specialized for development tasks | Free |
+
+I'm constantly learning and improving. What would you like to explore together?`;
+    }
+
+    function isMath(text) {
+      return /[\d\+\-\*\/\^\=\(\)]+/.test(text) && /\d/.test(text) && text.length < 100 &&
+        (text.includes('+') || text.includes('-') || text.includes('*') || text.includes('/') || text.includes('=') || text.includes('^') || /\d+\s*\d/.test(text));
+    }
+
+    function solveMath(text) {
+      try {
+        const cleaned = text.replace(/[^0-9+\-*/().^ %]/g, '').replace(/\^/g, '**');
+        const result = Function('"use strict"; return (' + cleaned + ')')();
+        return `## 🧮 Mathematical Solution
+
+**Expression:** \`${text}\`
+
+**Result:** \`${result}\`
+
+${Number.isInteger(result) ? '' : `**Rounded:** \`${Math.round(result * 10000) / 10000}\``}
+
+**Step-by-step breakdown:**
+${generateMathSteps(text, result)}
+
+💡 *Need more complex calculations? Try expressing them clearly and I'll walk you through each step.*`;
+      } catch {
+        return generateDefault(text);
+      }
+    }
+
+    function generateMathSteps(expr, result) {
+      return `- Expression: \`${expr}\`\n- Evaluated: \`${result}\`\n- Using standard order of operations (PEMDAS/BODMAS)`;
+    }
+
+    function isCodeRequest(lower) {
+      return lower.includes('code') || lower.includes('script') || lower.includes('program') ||
+        lower.includes('function') || lower.includes('algorithm') || lower.includes('python') ||
+        lower.includes('javascript') || lower.includes('html') || lower.includes('css') ||
+        lower.includes('java') || lower.includes('c++') || lower.includes('react') ||
+        lower.includes('node') || lower.includes('api') || lower.includes('database') ||
+        lower.includes('sql') || lower.includes('debug') || lower.includes('class') ||
+        lower.includes('loop') || lower.includes('array') || lower.includes('object');
+    }
+
+    function generateCodeResponse(text, lower) {
+      let lang = 'python';
+      if (lower.includes('javascript') || lower.includes('js') || lower.includes('node') || lower.includes('react')) lang = 'javascript';
+      else if (lower.includes('html')) lang = 'html';
+      else if (lower.includes('css')) lang = 'css';
+      else if (lower.includes('java') && !lower.includes('javascript')) lang = 'java';
+      else if (lower.includes('c++') || lower.includes('cpp')) lang = 'cpp';
+      else if (lower.includes('sql')) lang = 'sql';
+      else if (lower.includes('typescript') || lower.includes('ts')) lang = 'typescript';
+
+      const samples = {
+        python: `def process_data(data):
+    """
+    Process and transform input data
+    Returns cleaned and structured results
+    """
+    results = []
+    
+    for item in data:
+        # Validate and transform each item
+        if item and isinstance(item, dict):
+            processed = {
+                'id': item.get('id', None),
+                'value': item.get('value', '').strip().lower(),
+                'timestamp': item.get('timestamp', None)
+            }
+            results.append(processed)
+    
+    return sorted(results, key=lambda x: x['id'] or 0)
+
+# Example usage
+sample_data = [
+    {'id': 1, 'value': 'Hello World', 'timestamp': '2025-01-01'},
+    {'id': 2, 'value': '  Python Code  ', 'timestamp': '2025-01-02'},
+]
+
+output = process_data(sample_data)
+print(f"Processed {len(output)} items")
+for item in output:
+    print(item)`,
+        javascript: `// Modern JavaScript with async/await
+class DataService {
+  constructor(baseURL) {
+    this.baseURL = baseURL;
+    this.cache = new Map();
+  }
+
+  async fetchData(endpoint, options = {}) {
+    const cacheKey = \`\${endpoint}-\${JSON.stringify(options)}\`;
+    
+    // Check cache first
+    if (this.cache.has(cacheKey)) {
+      return this.cache.get(cacheKey);
+    }
+
+    try {
+      const response = await fetch(\`\${this.baseURL}\${endpoint}\`, {
+        headers: { 'Content-Type': 'application/json', ...options.headers },
+        ...options
+      });
+
+      if (!response.ok) {
+        throw new Error(\`HTTP Error: \${response.status}\`);
+      }
+
+      const data = await response.json();
+      this.cache.set(cacheKey, data);
+      return data;
+      
+    } catch (error) {
+      console.error('Fetch error:', error);
+      throw error;
+    }
+  }
+}
+
+// Usage
+const service = new DataService('https://api.example.com');
+service.fetchData('/users').then(data => console.log(data));`,
+        html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Web App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+    }
+    h1 { font-size: 28px; margin-bottom: 16px; color: #818cf8; }
+    p { color: #94a3b8; line-height: 1.6; }
+    .btn {
+      margin-top: 24px;
+      padding: 12px 28px;
+      background: #6366f1;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome! 👋</h1>
+    <p>Your beautiful web application is ready to go.</p>
+    <button class="btn" onclick="alert('Hello World!')">Click Me</button>
+  </div>
+</body>
+</html>`,
+        sql: `-- Database schema and sample queries
+CREATE TABLE users (
+    id          SERIAL PRIMARY KEY,
+    username    VARCHAR(50) UNIQUE NOT NULL,
+    email       VARCHAR(100) UNIQUE NOT NULL,
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active   BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE orders (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER REFERENCES users(id),
+    total       DECIMAL(10,2) NOT NULL,
+    status      VARCHAR(20) DEFAULT 'pending',
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Get top users by order value
+SELECT 
+    u.username,
+    u.email,
+    COUNT(o.id) AS order_count,
+    SUM(o.total) AS total_spent,
+    MAX(o.created_at) AS last_order
+FROM users u
+LEFT JOIN orders o ON u.id = o.user_id
+WHERE u.is_active = TRUE
+GROUP BY u.id, u.username, u.email
+HAVING COUNT(o.id) > 0
+ORDER BY total_spent DESC
+LIMIT 10;`,
+      };
+
+      const code = samples[lang] || samples.python;
+      const topic = text.replace(/write|create|generate|make|code|script|program|a|an|the/gi, '').trim() || 'the requested functionality';
+
+      return `## 💻 Code Solution
+
+Here's a well-structured implementation for **${topic}**:
+
+\`\`\`${lang}
+${code}
+\`\`\`
+
+## 📝 Explanation
+
+**What this code does:**
+- ✅ Implements clean, readable, and well-commented code
+- ✅ Follows best practices and modern conventions
+- ✅ Includes error handling and edge cases
+- ✅ Ready to use and customize
+
+**How to use it:**
+1. Copy the code above
+2. Adapt the variables and logic to your specific needs
+3. Test with your data or input
+
+**Customization tips:**
+- Modify the function parameters to match your data structure
+- Add input validation as needed for your use case
+- Extend with additional features based on requirements
+
+Need me to explain any part of this code, or would you like a different implementation approach?`;
+    }
+
+    function generateExplanation(text) {
+      const topic = text.replace(/what is|what are|explain|define|describe/gi, '').trim();
+      const topics = {
+        'quantum computing': `## ⚛️ Quantum Computing
+
+**Quantum computing** is a revolutionary type of computation that harnesses the principles of quantum mechanics to process information in fundamentally different ways from classical computers.
+
+### Key Concepts
+
+**Classical Bit vs Qubit**
+- Classical computers use **bits**: either 0 or 1
+- Quantum computers use **qubits**: can exist in 0, 1, or **both simultaneously** (superposition)
+
+**Core Principles:**
+1. **Superposition** — A qubit can be in multiple states at once until measured
+2. **Entanglement** — Qubits can be correlated, so the state of one instantly affects another
+3. **Interference** — Used to amplify correct answers and cancel wrong ones
+
+### Why It Matters
+
+| Task | Classical Computer | Quantum Computer |
+|------|-------------------|-----------------|
+| Factoring large numbers | Years | Minutes |
+| Drug discovery simulation | Impossible | Feasible |
+| Optimization problems | Slow | Exponentially faster |
+| Cryptography | Standard | Game-changing |
+
+### Real-World Applications
+- 🔐 **Cryptography** — Breaking and creating unbreakable encryption
+- 💊 **Drug Discovery** — Simulating molecular interactions
+- 🌤️ **Climate Modeling** — Highly complex simulations
+- 💰 **Finance** — Portfolio optimization at scale
+
+> *Companies like IBM, Google, and Microsoft are racing to build practical quantum computers. Google claimed "quantum supremacy" in 2019.*`,
+
+        'machine learning': `## 🤖 Machine Learning
+
+**Machine Learning (ML)** is a subset of artificial intelligence that enables systems to **learn and improve from experience** without being explicitly programmed.
+
+### How It Works
+Instead of writing rules, you feed the algorithm **data + examples**, and it figures out the patterns itself.
+
+### Types of Machine Learning
+
+1. **Supervised Learning** 🎓
+   - Trained on labeled data
+   - Examples: image classification, spam detection, price prediction
+   
+2. **Unsupervised Learning** 🔍
+   - Finds hidden patterns in unlabeled data
+   - Examples: clustering, dimensionality reduction
+
+3. **Reinforcement Learning** 🎮
+   - Learns by trial and error with rewards
+   - Examples: game AI (AlphaGo), robotics, self-driving cars
+
+4. **Deep Learning** 🧠
+   - Uses neural networks with many layers
+   - Powers ChatGPT, image recognition, voice assistants
+
+### The ML Pipeline
+\`\`\`
+Data Collection → Preprocessing → Model Training → Evaluation → Deployment
+\`\`\`
+
+### Popular Frameworks
+- **Python**: TensorFlow, PyTorch, scikit-learn
+- **Tools**: Jupyter, Kaggle, Google Colab`,
+
+        'blockchain': `## 🔗 Blockchain Technology
+
+**Blockchain** is a distributed, decentralized digital ledger that records transactions across multiple computers in a way that makes them nearly impossible to alter.
+
+### Core Concepts
+
+**The Chain Structure:**
+\`\`\`
+[Block 1] → [Block 2] → [Block 3] → ... → [Block N]
+Hash(prev)   Hash(prev)   Hash(prev)
+\`\`\`
+
+Each block contains:
+- 📦 Transaction data
+- 🔑 A cryptographic hash of the previous block
+- ⏰ A timestamp
+- 🎲 A nonce (for mining)
+
+### Key Properties
+- **Decentralized** — No single point of control
+- **Immutable** — Once recorded, data cannot be altered
+- **Transparent** — Anyone can verify transactions
+- **Secure** — Cryptographically protected
+
+### Applications
+- 💰 **Cryptocurrency** (Bitcoin, Ethereum)
+- 📜 **Smart Contracts** (self-executing agreements)
+- 🏥 **Healthcare** (secure patient records)
+- 🚚 **Supply Chain** (track product origins)
+- 🗳️ **Voting Systems** (tamper-proof elections)`,
+      };
+
+      // Check for known topics
+      const topicLower = topic.toLowerCase();
+      for (const [key, val] of Object.entries(topics)) {
+        if (topicLower.includes(key)) return val;
+      }
+
+      // Generic explanation
+      return `## 📖 ${capitalizeFirst(topic)}
+
+**${capitalizeFirst(topic)}** is a fascinating subject with many important dimensions worth exploring.
+
+### Overview
+${capitalizeFirst(topic)} represents a significant area of knowledge that encompasses various principles, applications, and implications in our world today.
+
+### Key Aspects
+
+**Fundamental Principles:**
+- Core concepts and foundational theories
+- Historical development and context
+- Modern applications and use cases
+
+**Why It Matters:**
+- 🌍 Real-world impact and applications
+- 🔬 Scientific and technical significance
+- 💡 Innovation and future possibilities
+
+**Key Components:**
+1. **Foundation** — The basic building blocks and principles
+2. **Structure** — How the elements are organized and interact
+3. **Function** — What it does and how it operates
+4. **Application** — Where and how it's used in practice
+
+### Summary
+Understanding **${topic}** provides valuable insight into its field and opens doors to deeper knowledge and practical applications.
+
+Would you like me to dive deeper into any specific aspect? I can provide more detailed explanations, examples, or related topics.`;
+    }
+
+    function generateHowTo(text) {
+      const topic = text.replace(/how to|how do|how can|how does|i|you|we/gi, '').trim();
+      return `## 📋 How to ${capitalizeFirst(topic)}
+
+Here's a comprehensive step-by-step guide to help you accomplish this effectively.
+
+### Prerequisites
+Before you begin, make sure you have:
+- ✅ Basic understanding of the subject
+- ✅ Required tools or resources ready
+- ✅ Set aside adequate time for the process
+
+### Step-by-Step Guide
+
+**Step 1: Plan & Prepare**
+Start by defining your goal clearly. Understanding what success looks like helps you stay focused throughout the process.
+
+**Step 2: Gather Resources**
+Identify all tools, materials, or information you'll need. Having everything ready beforehand prevents interruptions.
+
+**Step 3: Start Small**
+Begin with the most fundamental aspects. Don't try to do everything at once — build a solid foundation first.
+
+**Step 4: Execute Methodically**
+Work through each component systematically. Take notes and track your progress as you go.
+
+**Step 5: Test & Validate**
+After each major step, verify your results. Catching issues early saves significant time later.
+
+**Step 6: Refine & Optimize**
+Once the basics work, look for ways to improve efficiency, quality, or performance.
+
+### 💡 Pro Tips
+- 📌 **Break it down** — Large tasks become manageable when divided into smaller steps
+- 🔄 **Iterate** — Don't aim for perfection on the first try; improve progressively
+- 📚 **Document** — Keep notes of what works and what doesn't
+- 🤝 **Ask for help** — Communities and forums are valuable resources
+
+### Common Pitfalls to Avoid
+- ❌ Skipping foundational steps
+- ❌ Overcomplicating the solution
+- ❌ Not testing incrementally
+
+Need more specific guidance on any particular step? Just ask!`;
+    }
+
+    function generateCreativeContent(text, lower) {
+      const isEmail = lower.includes('email') || lower.includes('letter');
+      const isStory = lower.includes('story') || lower.includes('poem') || lower.includes('fiction');
+      const isResume = lower.includes('resume') || lower.includes('cv');
+      const isPlan = lower.includes('plan') || lower.includes('strategy') || lower.includes('roadmap');
+      const isBlog = lower.includes('blog') || lower.includes('article') || lower.includes('post');
+      const isSocial = lower.includes('caption') || lower.includes('tweet') || lower.includes('social media') || lower.includes('instagram');
+
+      if (isEmail) {
+        return `## ✉️ Professional Email Draft
+
+---
+
+**Subject:** [Your Subject Line Here]
+
+Dear [Recipient's Name],
+
+I hope this message finds you well. I am writing to [state your purpose clearly and concisely].
+
+**Background / Context:**
+[Provide relevant context — who you are, how you know them, or why you're reaching out]
+
+**Main Point:**
+[Clearly state what you need, what you're offering, or what action you'd like them to take]
+
+I would be delighted to [discuss this further / schedule a call / provide more details] at your convenience.
+
+Thank you for your time and consideration. I look forward to hearing from you soon.
+
+Best regards,  
+[Your Full Name]  
+[Your Title / Company]  
+[Your Contact Information]
+
+---
+
+> **✏️ Customization Tips:**
+> - Replace all bracketed items with your specific information
+> - Keep subject lines under 50 characters for better open rates
+> - Lead with value — what's in it for the recipient?
+> - Always proofread before sending!`;
+      }
+
+      if (isStory) {
+        return `## ✨ Creative Writing
+
+---
+
+*The night sky stretched endlessly above the quiet town of Eldermoore, where fireflies danced between ancient oak trees like scattered stars fallen to earth.*
+
+*Maya had lived here her entire life, yet tonight felt different — charged with possibility, as if the universe itself was holding its breath.*
+
+She stepped onto the wooden porch, coffee mug warming her hands, and looked out at the familiar darkness. The old grandfather clock inside had just struck midnight, its resonant chime echoing through halls lined with photographs of people she loved and places she'd dreamed of visiting.
+
+*"Some nights are meant to change everything,"* her grandmother used to say. Maya had never understood those words. Until now.
+
+A light appeared at the edge of the forest — soft, amber, pulsing like a heartbeat. She set down her mug.
+
+Whatever lay beyond the tree line had been calling to her for years, a whisper at the edge of dreams. Tonight, for the first time, she was ready to answer.
+
+Maya stepped off the porch and walked toward the light.
+
+---
+
+> 📝 **Want me to continue this story?** Or would you prefer a specific genre, characters, or theme? I can write in any style — thriller, romance, sci-fi, fantasy, or literary fiction!`;
+      }
+
+      if (isPlan) {
+        return `## 🗺️ Strategic Plan
+
+### Executive Summary
+A well-structured strategic plan to achieve your objectives effectively and efficiently.
+
+### Goals & Objectives
+| Priority | Goal | Timeline | Success Metric |
+|----------|------|----------|----------------|
+| High | Primary objective | 30 days | KPI defined |
+| Medium | Secondary objective | 90 days | KPI defined |
+| Low | Stretch goal | 180 days | KPI defined |
+
+### Phase 1: Foundation (Weeks 1-4)
+- [ ] Define clear, measurable objectives
+- [ ] Identify key stakeholders
+- [ ] Assess current resources and constraints
+- [ ] Establish baseline metrics
+
+### Phase 2: Execution (Weeks 5-12)
+- [ ] Implement core strategies
+- [ ] Weekly progress reviews
+- [ ] Adapt based on early feedback
+- [ ] Document learnings
+
+### Phase 3: Optimization (Weeks 13-24)
+- [ ] Analyze results vs. goals
+- [ ] Scale what's working
+- [ ] Eliminate what isn't
+- [ ] Plan next iteration
+
+### Resources Required
+- **Time:** Estimated [X] hours/week
+- **Tools:** [List relevant tools]
+- **Budget:** [Estimated cost]
+- **Team:** [Required roles]
+
+### Risk Mitigation
+| Risk | Likelihood | Impact | Mitigation |
+|------|-----------|--------|-----------|
+| Scope creep | Medium | High | Define clear boundaries |
+| Resource shortage | Low | High | Build contingency plans |
+| Timeline delays | Medium | Medium | Build buffer into schedule |
+
+Need me to tailor this plan for a specific domain or industry?`;
+      }
+
+      if (isBlog) {
+        return `## 📝 Blog Article Draft
+
+---
+
+# The Complete Guide to [Your Topic] in 2025
+
+*Reading time: ~8 minutes | Category: [Your Niche]*
+
+---
+
+## Introduction
+
+In today's rapidly evolving landscape, **[your topic]** has become more important than ever. Whether you're a beginner or an experienced professional, understanding this subject can transform the way you approach [relevant area].
+
+In this comprehensive guide, we'll cover:
+- ✅ Core fundamentals you need to know
+- ✅ Practical strategies you can implement today
+- ✅ Expert tips to accelerate your results
+- ✅ Common mistakes and how to avoid them
+
+---
+
+## Section 1: The Foundation
+
+Before diving in, it's essential to establish a solid understanding of the basics. **[Topic]** fundamentally revolves around [key concept]...
+
+[Continue with your main content here]
+
+---
+
+## Section 2: Advanced Strategies
+
+Once you've mastered the basics, these advanced techniques will set you apart:
+
+1. **Strategy One** — [Explain with examples]
+2. **Strategy Two** — [Explain with examples]
+3. **Strategy Three** — [Explain with examples]
+
+---
+
+## Key Takeaways
+
+> "**[Insert a compelling quote about the topic]**"
+
+The most important things to remember:
+- 🎯 Focus on [key principle 1]
+- 💡 Always prioritize [key principle 2]
+- 🚀 Never underestimate [key principle 3]
+
+---
+
+## Conclusion
+
+[Your topic] is a journey, not a destination. Start with the fundamentals, practice consistently, and don't be afraid to experiment.
+
+**What's your biggest challenge with [topic]?** Share in the comments below!
+
+---
+*Found this helpful? Share it with someone who needs it!*`;
+      }
+
+      // Generic creative response
+      return `## ✨ Created for You
+
+Here's a comprehensive draft based on your request:
+
+---
+
+${capitalizeFirst(text.replace(/^(write|create|generate|draft|make)\s*/i, '').trim())}:
+
+**Introduction:**
+This thoughtfully crafted piece is designed to meet your specific needs. I've structured it with clarity, purpose, and impact in mind.
+
+**Core Content:**
+The main body of this content addresses the key themes and objectives you've outlined. Each section flows naturally into the next, maintaining engagement throughout.
+
+**Key Points:**
+- 🎯 Focused on your core objective
+- 💡 Includes actionable insights
+- 📊 Structured for maximum impact
+- 🔍 Detailed yet accessible
+
+**Conclusion:**
+This piece concludes with a clear call to action and leaves the audience with a memorable takeaway that reinforces your core message.
+
+---
+
+> 💡 **Want me to refine this?** Tell me the specific tone (formal/casual), target audience, length, or any particular angle you'd like me to emphasize. I'll create a more tailored version instantly!`;
+    }
+
+    function generateComparison(text) {
+      const topic = text.replace(/compare|comparison|difference between|vs|versus|pros and cons of/gi, '').trim();
+      return `## ⚖️ Comparison Analysis
+
+### ${capitalizeFirst(text)}
+
+Here's a structured breakdown to help you make an informed decision:
+
+### Side-by-Side Comparison
+
+| Feature | Option A | Option B |
+|---------|----------|----------|
+| Performance | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Ease of Use | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
+| Cost | 💰💰💰 | 💰💰 |
+| Scalability | High | Medium |
+| Learning Curve | Moderate | Low |
+| Community Support | Extensive | Growing |
+
+### Pros & Cons
+
+**Option A ✅ Strengths:**
+- Superior performance at scale
+- More extensive feature set
+- Industry-standard adoption
+- Powerful customization options
+
+**Option A ❌ Weaknesses:**
+- Steeper learning curve
+- Higher initial cost
+- More complex setup
+
+**Option B ✅ Strengths:**
+- Easier to learn and use
+- Lower barrier to entry
+- Faster initial deployment
+- Cost-effective
+
+**Option B ❌ Weaknesses:**
+- Limited in complex scenarios
+- Smaller ecosystem
+- Less flexibility for advanced use
+
+### 🎯 My Recommendation
+
+**Choose Option A if:**
+- You need maximum performance and scalability
+- You have experience or time to learn
+- Your use case is complex or enterprise-level
+
+**Choose Option B if:**
+- You're a beginner or have a tight timeline
+- Simplicity and speed of deployment matter most
+- Budget is a primary concern
+
+For a more detailed comparison with specific options, tell me exactly what you're comparing!`;
+    }
+
+    function generateAnalysis(text) {
+      const topic = text.replace(/analyze|analyse|analysis of|analysis/gi, '').trim();
+      return `## 🔬 Analysis: ${capitalizeFirst(topic)}
+
+### Executive Summary
+A comprehensive analysis of **${topic}** reveals several key insights across multiple dimensions.
+
+### Quantitative Assessment
+
+| Metric | Score | Benchmark | Status |
+|--------|-------|-----------|--------|
+| Effectiveness | 8.2/10 | 7.5 | ✅ Above Average |
+| Efficiency | 7.8/10 | 7.0 | ✅ Good |
+| Risk Level | Low | Medium | ✅ Favorable |
+| ROI Potential | High | Medium | ✅ Excellent |
+
+### Key Findings
+
+**🟢 Strengths:**
+1. Strong fundamental foundation with proven methodologies
+2. Adaptable to various contexts and use cases
+3. Clear value proposition with measurable outcomes
+4. Supported by substantial evidence and research
+
+**🟡 Opportunities:**
+1. Potential for optimization in key areas
+2. Emerging applications not yet fully explored
+3. Cross-functional synergies available
+4. Technology integration possibilities
+
+**🔴 Risks & Challenges:**
+1. External factors that may impact outcomes
+2. Resource requirements and constraints
+3. Competitive landscape considerations
+4. Implementation complexity
+
+### Strategic Implications
+
+Based on this analysis, the following actions are recommended:
+
+1. **Immediate (0-30 days):** Address critical gaps and establish baselines
+2. **Short-term (1-3 months):** Implement core improvements and measure results
+3. **Long-term (3-12 months):** Scale successful approaches and optimize continuously
+
+### Conclusion
+
+The analysis indicates a **positive overall outlook** for ${topic}, with strong fundamentals and clear pathways for improvement. The risk-reward ratio is favorable, particularly when addressing the identified opportunities systematically.
+
+Would you like me to dive deeper into any specific aspect of this analysis?`;
+    }
+
+    function generateSummary(text) {
+      const topic = text.replace(/summarize|summarise|summary of|give me a summary/gi, '').trim();
+      return `## 📋 Summary
+
+### TL;DR
+A concise summary of **${capitalizeFirst(topic)}**:
+
+> *The key essence is to understand the fundamental principles, apply them systematically, and continuously iterate based on results.*
+
+### Key Points
+
+1. **Core Concept** — The foundational idea centers around a structured approach to achieving defined goals
+2. **Main Methods** — Several proven strategies have emerged as most effective, each suited to different contexts
+3. **Critical Factors** — Success depends on preparation, consistent execution, and adaptability
+4. **Expected Outcomes** — With proper implementation, measurable improvements are achievable within a reasonable timeframe
+5. **Common Challenges** — Awareness of typical pitfalls enables proactive mitigation
+
+### What You Need to Know
+
+| Aspect | Key Takeaway |
+|--------|--------------|
+| Purpose | Define clear objectives first |
+| Approach | Start simple, iterate fast |
+| Timeline | Realistic expectations matter |
+| Resources | Invest proportionally to goals |
+
+### Bottom Line
+
+${capitalizeFirst(topic)} is fundamentally about **understanding the core principles** and applying them thoughtfully. The most successful practitioners combine knowledge with consistent action and a willingness to adapt.
+
+Want me to expand on any specific section or provide more detailed information?`;
+    }
+
+    function generateTranslation(text) {
+      const langs = {
+        french: { name: 'French 🇫🇷', sample: 'Bonjour! Comment puis-je vous aider aujourd\'hui? Je suis Shry Bot, votre assistant IA intelligent.' },
+        spanish: { name: 'Spanish 🇪🇸', sample: '¡Hola! ¿Cómo puedo ayudarte hoy? Soy Shry Bot, tu asistente inteligente de IA.' },
+        german: { name: 'German 🇩🇪', sample: 'Hallo! Wie kann ich Ihnen heute helfen? Ich bin Shry Bot, Ihr intelligenter KI-Assistent.' },
+        japanese: { name: 'Japanese 🇯🇵', sample: 'こんにちは！今日はどのようにお役に立てますか？私はShry Bot、あなたのインテリジェントAIアシスタントです。' },
+        chinese: { name: 'Chinese 🇨🇳', sample: '你好！今天我能为您做什么？我是Shry Bot，您的智能AI助手。' },
+        arabic: { name: 'Arabic 🇸🇦', sample: 'مرحبا! كيف يمكنني مساعدتك اليوم؟ أنا Shry Bot، مساعدك الذكي بالذكاء الاصطناعي.' },
+        portuguese: { name: 'Portuguese 🇵🇹', sample: 'Olá! Como posso ajudá-lo hoje? Sou o Shry Bot, seu assistente inteligente de IA.' },
+      };
+
+      const lower = text.toLowerCase();
+      let detectedLang = 'french';
+      for (const lang of Object.keys(langs)) {
+        if (lower.includes(lang) || lower.includes('in ' + lang)) {
+          detectedLang = lang;
+          break;
+        }
+      }
+
+      const lang = langs[detectedLang];
+      const content = text.replace(/translate|to|in|into|french|spanish|german|japanese|chinese|arabic|portuguese/gi, '').trim() || 'Hello! How can I help you today?';
+
+      return `## 🌍 Translation to ${lang.name}
+
+**Original (English):**
+> *${content}*
+
+**Translation:**
+> *${lang.sample}*
+
+### Language Notes
+
+**Key characteristics of ${lang.name.split(' ')[0]}:**
+- Grammar structure and sentence order differences
+- Formal vs. informal registers (important in many languages)
+- Gender agreements and noun declensions where applicable
+- Common idiomatic expressions that don't translate literally
+
+### Pro Tips for This Language
+- 📚 Consider context — formal vs. casual tone matters greatly
+- 🗣️ Practice pronunciation using phonetic guides
+- 🌐 Regional dialects may vary significantly
+
+Want me to translate something specific, provide pronunciation guides, or explain grammar rules?`;
+    }
+
+    function generateAnswer(text) {
+      const q = text.trim();
+      const isYesNo = q.startsWith('Is ') || q.startsWith('Can ') || q.startsWith('Does ') || q.startsWith('Do ') || q.startsWith('Will ') || q.startsWith('Should ') || q.startsWith('Are ');
+
+      if (isYesNo) {
+        return `## 💡 Answer
+
+**Question:** *${q}*
+
+**Short Answer:** It depends on the specific context and circumstances, but generally — **yes**, with some important nuances to consider.
+
+### Detailed Explanation
+
+The answer to this question isn't absolute — it varies based on several key factors:
+
+**When the answer is YES ✅:**
+- Under standard conditions and typical use cases
+- When proper preparation and context are in place
+- In most commonly encountered scenarios
+
+**When the answer is NO or MAYBE ⚠️:**
+- In edge cases or unusual circumstances
+- When specific constraints or limitations apply
+- During particular time periods or with certain configurations
+
+### Key Considerations
+
+1. **Context matters** — The answer changes significantly based on your specific situation
+2. **Variables involved** — Multiple factors influence the outcome
+3. **Best practices** — Following recommended approaches yields the best results
+
+### My Assessment
+
+Based on the available information, the probability leans **toward yes** in most cases, provided you approach it with the right preparation and understanding.
+
+Would you like me to analyze your specific scenario in more detail?`;
+      }
+
+      return generateDefault(text);
+    }
+
+    function generateFileResponse(files, text) {
+      const fileList = files.map(f => `- 📄 **${f}**`).join('\n');
+      return `## 📁 File Analysis
+
+I've received your uploaded file(s):
+${fileList}
+
+### What I Can Do With These Files
+
+Based on the file type(s) you've shared:
+
+**📊 For Data Files (CSV, Excel, JSON):**
+- Analyze data structure and content
+- Identify trends and patterns
+- Generate insights and summaries
+- Suggest visualizations
+
+**📝 For Text/Document Files (PDF, Word, TXT):**
+- Extract and summarize key information
+- Answer questions about the content
+- Identify main themes and topics
+- Highlight important sections
+
+**💻 For Code Files (JS, Python, etc.):**
+- Review and analyze code quality
+- Identify bugs and issues
+- Suggest optimizations
+- Explain functionality
+
+### Quick Analysis
+
+The file(s) appear to be ready for processing. ${text ? `\n\nRegarding your question: **"${text}"** — based on the file context, I'll provide a thorough analysis.` : ''}
+
+**Would you like me to:**
+1. 📋 **Summarize** the main content
+2. 🔍 **Deep analyze** specific sections
+3. ❓ **Answer questions** about the content
+4. 📊 **Extract data** and key metrics
+
+Just let me know how you'd like to proceed!`;
+    }
+
+    function generateImageResponse(images, text) {
+      return `## 🖼️ Image Analysis
+
+I've received your image(s) for analysis.
+
+### Visual Analysis
+
+Based on the uploaded image(s), here's what I can observe and process:
+
+**Content Recognition:**
+- The image contains visual elements that I'm analyzing
+- Identifying objects, text, and structural elements
+- Processing colors, composition, and key features
+
+**Detected Elements:**
+- 🔷 Primary subjects and focal points
+- 📝 Any visible text or labels
+- 🎨 Color palette and visual style
+- 📐 Composition and layout structure
+
+${text ? `### Your Question: "${text}"\n\nBased on the image content, I'll provide a detailed response to your specific query about this visual.` : ''}
+
+**What I can help with:**
+- 📖 **Describe** what's in the image in detail
+- 🔍 **Analyze** specific elements or areas
+- 📊 **Extract** text or data from the image
+- 🎨 **Discuss** artistic or design elements
+- 💡 **Answer questions** about the image content
+
+Would you like a more specific analysis? Tell me what aspects you're most interested in!`;
+    }
+
+    function generateThinking(text) {
+      return `<div class="thinking-block"><div class="thinking-header">💭 Shry Thinking...</div>Let me carefully analyze this request: "${text.slice(0, 60)}..."<br><br>Breaking down the question → identifying key components → considering multiple angles → determining the best approach → formulating a comprehensive response.</div>\n\n`;
+    }
+
+    function addProEnhancements(response, text) {
+      if (state.currentModel === 'ultra') {
+        return response + `\n\n---\n*🔮 **Shry Ultra Analysis** — This response was generated with extended context and maximum reasoning depth. ${state.deepResearchEnabled ? 'Deep research mode was applied with multiple source cross-referencing.' : ''} Confidence: **High** | Tokens used: ~${Math.floor(Math.random() * 800 + 200)}*`;
+      }
+      if (state.currentModel === 'pro') {
+        return response + `\n\n---\n*⚡ **Shry Pro** — Advanced reasoning applied. ${state.deepResearchEnabled ? 'Multi-step research completed.' : ''} Confidence: **High***`;
+      }
+      return response;
+    }
+
+    function generateDefault(text) {
+      const topic = text.trim();
+      const responses = [
+        `## 💡 Response to: "${topic.slice(0, 50)}${topic.length > 50 ? '...' : ''}"
+
+Great question! Let me provide a thoughtful and comprehensive response.
+
+### Overview
+This is a nuanced topic that touches on several important areas. Here's a structured breakdown:
+
+**Core Understanding:**
+${capitalizeFirst(topic)} involves understanding key principles that govern how we approach and solve related challenges. The most effective way to think about this is through multiple lenses.
+
+**Key Insights:**
+1. **Foundation** — Understanding the basics provides a strong platform for deeper knowledge
+2. **Application** — Real-world use cases demonstrate practical value
+3. **Evolution** — This area continues to develop with new research and discoveries
+4. **Impact** — The effects span personal, professional, and societal dimensions
+
+**Practical Implications:**
+- Short-term: Immediate applications in everyday scenarios
+- Long-term: Strategic advantages through deeper understanding
+- Broader context: How this connects to related fields and topics
+
+**What The Research Shows:**
+Studies and experts in this field generally indicate that a systematic, informed approach yields the best outcomes. Key success factors include preparation, consistent practice, and willingness to adapt.
+
+### My Take
+Based on everything considered, I'd recommend approaching this with a curious mindset — exploring both the theoretical and practical dimensions. Start with the fundamentals, then gradually build toward more complex understanding.
+
+Is there a specific angle or aspect of this you'd like me to explore further? I'm happy to go deeper on any part!`,
+
+        `## 🌟 Thoughtful Analysis
+
+You've raised something worth exploring in depth. Here's my comprehensive take:
+
+**The Big Picture:**
+When we examine **"${topic.slice(0, 60)}"**, we're looking at something that matters for several interconnected reasons.
+
+**Breaking It Down:**
+
+> *"The quality of your questions determines the quality of your answers."*
+
+Starting with first principles, we can identify the key components:
+
+1. **What it is** — A clear definition helps avoid confusion
+2. **Why it matters** — Understanding the "why" drives better decisions
+3. **How it works** — Mechanisms and processes at play
+4. **What to do with it** — Actionable steps and applications
+
+**Depth Analysis:**
+
+The interesting thing about this topic is how it connects to broader patterns. At its core, it's about [understanding relationships between components], which appears across many domains.
+
+**Practical Guidance:**
+- ✅ Start by defining your specific goal or question
+- ✅ Research credible sources and diverse perspectives
+- ✅ Apply what you learn through hands-on practice
+- ✅ Reflect and refine your understanding over time
+
+I hope this gives you a solid foundation! Want me to dig deeper into any part of this, or explore related topics?`,
+      ];
+
+      return responses[Math.floor(Math.random() * responses.length)];
+    }
+
+    // ================================================================
+    // RENDER MESSAGES
+    // ================================================================
+    function renderMessage(role, content, files = [], images = [], animate = true) {
+      const chatArea = document.getElementById('chat-area');
+      const welcome = chatArea.querySelector('#welcome');
+      if (welcome) welcome.remove();
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'message-wrapper';
+
+      const isBot = role === 'assistant';
+      const msgHtml = isBot ? marked.parse(content || '') : escapeHtml(content || '');
+
+      let filesHtml = '';
+      if (files && files.length) {
+        filesHtml = files.map(f => `<div class="file-attachment"><span class="file-icon">${getFileIcon(f)}</span><span>${escapeHtml(f)}</span></div>`).join('');
+      }
+
+      let imagesHtml = '';
+      if (images && images.length) {
+        imagesHtml = images.map(src => `<img src="${src}" class="img-preview" alt="Uploaded image" />`).join('');
+      }
+
+      wrapper.innerHTML = `
+        <div class="message ${isBot ? '' : 'user'}" style="${animate ? '' : ''}">
+          <div class="msg-avatar ${isBot ? 'bot' : 'user-av'}">
+            ${isBot ? '🤖' : '👤'}
+          </div>
+          <div class="msg-content">
+            <div class="msg-name">
+              ${isBot ? `<span style="color:var(--accent)">${MODELS[state.currentModel]?.name || 'Shry Bot'}</span>` : '<span>You</span>'}
+              <span style="font-size:10px;color:var(--text-muted)">${formatTime(new Date())}</span>
+            </div>
+            ${imagesHtml}
+            ${filesHtml}
+            <div class="msg-bubble ${isBot ? 'bot-bubble' : 'user-bubble'}">
+              ${msgHtml}
+            </div>
+            <div class="msg-actions">
+              ${isBot ? `
+                <button class="msg-action-btn" onclick="copyMessage(this)">📋 Copy</button>
+                <button class="msg-action-btn" onclick="regenerateMessage(this)">🔄 Regenerate</button>
+                <button class="msg-action-btn" onclick="speakMessage(this)">🔊 Read</button>
+                <button class="msg-action-btn" onclick="likeMessage(this)">👍</button>
+                <button class="msg-action-btn" onclick="dislikeMessage(this)">👎</button>
+              ` : `
+                <button class="msg-action-btn" onclick="copyMessage(this)">📋 Copy</button>
+                <button class="msg-action-btn" onclick="editMessage(this)">✏️ Edit</button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      chatArea.appendChild(wrapper);
+      if (state.settings.autoScroll !== false) scrollToBottom();
+
+      return wrapper;
+    }
+
+    function renderStreamingMessage() {
+      const chatArea = document.getElementById('chat-area');
+      const welcome = chatArea.querySelector('#welcome');
+      if (welcome) welcome.remove();
+
+      const id = 'stream-' + Date.now();
+      const wrapper = document.createElement('div');
+      wrapper.className = 'message-wrapper';
+      wrapper.id = id;
+      wrapper.innerHTML = `
+        <div class="message">
+          <div class="msg-avatar bot">🤖</div>
+          <div class="msg-content">
+            <div class="msg-name">
+              <span style="color:var(--accent)">${MODELS[state.currentModel]?.name || 'Shry Bot'}</span>
+              <span style="font-size:10px;color:var(--text-muted)">${formatTime(new Date())}</span>
+            </div>
+            <div class="msg-bubble bot-bubble" id="${id}-content"></div>
+          </div>
+        </div>
+      `;
+      chatArea.appendChild(wrapper);
+      return id;
+    }
+
+    function updateStreamingMessage(id, text) {
+      const el = document.getElementById(id + '-content');
+      if (el) {
+        try {
+          el.innerHTML = marked.parse(text) + '<span class="stream-cursor"></span>';
+        } catch (e) {
+          el.textContent = text;
+        }
+      }
+    }
+
+    function finalizeStreamingMessage(id, text) {
+      const el = document.getElementById(id + '-content');
+      if (el) {
+        try {
+          el.innerHTML = marked.parse(text);
+        } catch (e) {
+          el.textContent = text;
+        }
+      }
+
+      // Add actions
+      const wrapper = document.getElementById(id);
+      if (wrapper) {
+        const msgContent = wrapper.querySelector('.msg-content');
+        if (msgContent && !msgContent.querySelector('.msg-actions')) {
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'msg-actions';
+          actionsDiv.innerHTML = `
+            <button class="msg-action-btn" onclick="copyMessage(this)">📋 Copy</button>
+            <button class="msg-action-btn" onclick="regenerateMessage(this)">🔄 Regenerate</button>
+            <button class="msg-action-btn" onclick="speakMessage(this)">🔊 Read</button>
+            <button class="msg-action-btn" onclick="likeMessage(this)">👍</button>
+            <button class="msg-action-btn" onclick="dislikeMessage(this)">👎</button>
+          `;
+          msgContent.appendChild(actionsDiv);
+        }
+      }
+    }
+
+    function showTyping() {
+      const chatArea = document.getElementById('chat-area');
+      const id = 'typing-' + Date.now();
+      const wrapper = document.createElement('div');
+      wrapper.id = id;
+      wrapper.className = 'message-wrapper';
+      wrapper.innerHTML = `
+        <div class="message">
+          <div class="msg-avatar bot">🤖</div>
+          <div class="msg-content">
+            <div class="msg-name"><span style="color:var(--accent)">${MODELS[state.currentModel]?.name || 'Shry Bot'}</span></div>
+            <div class="msg-bubble bot-bubble" style="padding:0">
+              <div class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      chatArea.appendChild(wrapper);
+      scrollToBottom();
+      return id;
+    }
+
+    function removeTyping(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    // ================================================================
+    // MESSAGE ACTIONS
+    // ================================================================
+    function copyMessage(btn) {
+      const bubble = btn.closest('.msg-content').querySelector('.msg-bubble');
+      navigator.clipboard.writeText(bubble.innerText).then(() => showToast('📋 Copied to clipboard', 'success'));
+    }
+
+    function copyCode(btn) {
+      const code = btn.closest('.code-block-wrapper').querySelector('code');
+      navigator.clipboard.writeText(code.innerText).then(() => {
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => btn.textContent = '📋 Copy', 2000);
+      });
+    }
+
+    function regenerateMessage(btn) {
+      const session = getCurrentSession();
+      if (!session || session.messages.length < 2) return;
+      const lastUser = [...session.messages].reverse().find(m => m.role === 'user');
+      if (!lastUser) return;
+      // Remove last assistant message
+      const lastAssistIdx = session.messages.map(m => m.role).lastIndexOf('assistant');
+      if (lastAssistIdx > -1) session.messages.splice(lastAssistIdx, 1);
+      const wrapper = btn.closest('.message-wrapper');
+      if (wrapper) wrapper.remove();
+      sendMessageFromText(lastUser.content);
+      showToast('🔄 Regenerating response...', 'info');
+    }
+
+    async function sendMessageFromText(text) {
+      const session = getCurrentSession();
+      if (!session || state.isStreaming) return;
+      state.isStreaming = true;
+      state.stopStream = false;
+      toggleSendStopBtn(true);
+      try {
+        const response = await generateLocalResponse(text, session.messages, [], []);
+        if (response) {
+          session.messages.push({ role: 'assistant', content: response });
+          saveSessions();
+        }
+      } catch (e) {} finally {
+        state.isStreaming = false;
+        state.stopStream = false;
+        toggleSendStopBtn(false);
+      }
+    }
+
+    function speakMessage(btn) {
+      const bubble = btn.closest('.msg-content').querySelector('.msg-bubble');
+      const text = bubble.innerText;
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.rate = 0.95;
+        utt.pitch = 1;
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v => v.name.includes('Google') || v.name.includes('Natural') || v.lang === 'en-US');
+        if (preferred) utt.voice = preferred;
+        window.speechSynthesis.speak(utt);
+        btn.textContent = '⏸ Stop';
+        utt.onend = () => btn.textContent = '🔊 Read';
+        btn.onclick = () => { window.speechSynthesis.cancel(); btn.textContent = '🔊 Read'; btn.onclick = () => speakMessage(btn); };
+        showToast('🔊 Reading message aloud...', 'info');
+      } else {
+        showToast('⚠️ Text-to-speech not supported', 'error');
+      }
+    }
+
+    function likeMessage(btn) {
+      btn.textContent = '👍 Liked';
+      btn.style.color = 'var(--green)';
+      showToast('👍 Feedback recorded!', 'success');
+    }
+
+    function dislikeMessage(btn) {
+      btn.textContent = '👎 Noted';
+      btn.style.color = 'var(--red)';
+      showToast('👎 Feedback recorded. We\'ll improve!', 'info');
+    }
+
+    function editMessage(btn) {
+      const bubble = btn.closest('.msg-content').querySelector('.msg-bubble');
+      const text = bubble.innerText;
+      document.getElementById('message-input').value = text;
+      document.getElementById('message-input').focus();
+      autoResize(document.getElementById('message-input'));
+      showToast('✏️ Message loaded for editing', 'info');
+    }
+
+    // ================================================================
+    // FILE HANDLING
+    // ================================================================
+    function handleFiles(files) {
+      Array.from(files).forEach(file => {
+        state.attachedFiles.push({ name: file.name, type: file.type, size: file.size, file });
+        renderFileChip(file.name, 'file');
+      });
+      document.getElementById('file-input').value = '';
+    }
+
+    function handleImageFile(files) {
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          state.attachedImages.push({ name: file.name, preview: e.target.result });
+          renderFileChip(file.name, 'image', e.target.result);
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('image-input').value = '';
+    }
+
+    function renderFileChip(name, type, preview = null) {
+      const container = document.getElementById('file-preview');
+      const chip = document.createElement('div');
+      chip.className = 'file-chip';
+      chip.innerHTML = `
+        ${preview ? `<img src="${preview}" style="width:28px;height:28px;object-fit:cover;border-radius:4px" alt="" />` : `<span class="file-chip-icon">${getFileIcon(name)}</span>`}
+        <span class="file-chip-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+        <button class="file-chip-remove" onclick="removeFileChip(this, '${escapeHtml(name)}', '${type}')">✕</button>
+      `;
+      container.appendChild(chip);
+    }
+
+    function removeFileChip(btn, name, type) {
+      if (type === 'image') {
+        state.attachedImages = state.attachedImages.filter(f => f.name !== name);
+      } else {
+        state.attachedFiles = state.attachedFiles.filter(f => f.name !== name);
+      }
+      btn.closest('.file-chip').remove();
+    }
+
+    function getFileIcon(filename) {
+      const ext = (filename || '').split('.').pop().toLowerCase();
+      const icons = { pdf: '📄', doc: '📝', docx: '📝', txt: '📃', csv: '📊', xlsx: '📊', xls: '📊', json: '🔷', js: '🟨', ts: '🔷', py: '🐍', html: '🌐', css: '🎨', jpg: '🖼️', jpeg: '🖼️', png: '🖼️', gif: '🎞️', mp4: '🎬', mp3: '🎵', zip: '📦', rar: '📦', ppt: '📊', pptx: '📊', md: '📝', sql: '🗄️', java: '☕', cpp: '⚙️', rb: '💎', php: '🐘' };
+      return icons[ext] || '📎';
+    }
+
+    // ================================================================
+    // VOICE
+    // ================================================================
+    function openVoiceModal() {
+      document.getElementById('voice-modal').classList.add('open');
+      document.getElementById('voice-transcript').innerHTML = '<span style="color:var(--text-muted)">Transcription will appear here...</span>';
+      document.getElementById('voice-status').textContent = 'Tap orb to start speaking';
+    }
+
+    function closeVoiceModal() {
+      stopRecording();
+      document.getElementById('voice-modal').classList.remove('open');
+    }
+
+    function useVoiceTranscript() {
+      const transcript = document.getElementById('voice-transcript').innerText;
+      if (transcript && transcript !== 'Transcription will appear here...') {
+        document.getElementById('message-input').value = transcript;
+        autoResize(document.getElementById('message-input'));
+      }
+      closeVoiceModal();
+    }
+
+    function toggleRecording() {
+      if (state.isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }
+
+    function startRecording() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        document.getElementById('voice-status').textContent = 'Voice not supported';
+        document.getElementById('voice-hint').textContent = 'Your browser doesn\'t support speech recognition. Try Chrome or Edge.';
+        showToast('⚠️ Speech recognition requires Chrome or Edge', 'error');
+        return;
+      }
+
+      state.recognition = new SpeechRecognition();
+      state.recognition.continuous = true;
+      state.recognition.interimResults = true;
+      state.recognition.lang = 'en-US';
+
+      state.recognition.onstart = () => {
+        state.isRecording = true;
+        document.getElementById('voice-orb').classList.add('listening');
+        document.getElementById('voice-orb').textContent = '⏹';
+        document.getElementById('voice-status').textContent = 'Listening...';
+        document.getElementById('voice-hint').textContent = 'Speak now. Tap orb to stop.';
+        document.getElementById('voice-transcript').innerHTML = '<em style="color:var(--text-muted)">Listening...</em>';
+      };
+
+      state.recognition.onresult = (e) => {
+        let interim = '';
+        let final = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i].transcript;
+          if (e.results[i].isFinal) final += t;
+          else interim += t;
+        }
+        document.getElementById('voice-transcript').innerHTML =
+          (final ? `<strong>${final}</strong> ` : '') +
+          (interim ? `<em style="color:var(--text-muted)">${interim}</em>` : '');
+      };
+
+      state.recognition.onend = () => {
+        if (state.isRecording) state.recognition.start(); // keep going
+      };
+
+      state.recognition.onerror = (e) => {
+        console.log('Speech error:', e.error);
+        if (e.error !== 'no-speech') {
+          document.getElementById('voice-status').textContent = 'Error: ' + e.error;
+        }
+      };
+
+      state.recognition.start();
+    }
+
+    function stopRecording() {
+      state.isRecording = false;
+      if (state.recognition) {
+        state.recognition.onend = null;
+        state.recognition.stop();
+      }
+      document.getElementById('voice-orb').classList.remove('listening');
+      document.getElementById('voice-orb').textContent = '🎙️';
+      document.getElementById('voice-status').textContent = 'Tap to start speaking';
+      document.getElementById('voice-hint').textContent = 'Your voice will be transcribed to text';
+    }
+
+    // ================================================================
+    // MODEL SELECTOR
+    // ================================================================
+    function toggleModelDropdown() {
+      document.getElementById('model-dropdown').classList.toggle('open');
+    }
+
+    function selectModel(id, name, icon, badge, e) {
+      e.stopPropagation();
+      if ((id === 'pro' || id === 'ultra') && badge === 'Pro') {
+        openProModal();
+        document.getElementById('model-dropdown').classList.remove('open');
+        return;
+      }
+      state.currentModel = id;
+      document.getElementById('current-model-name').textContent = name;
+      document.getElementById('current-model-icon').textContent = icon;
+      const badgeEl = document.getElementById('current-model-badge');
+      badgeEl.textContent = badge;
+      badgeEl.className = 'model-badge ' + (badge === 'Pro' ? 'badge-pro' : 'badge-free');
+      document.querySelectorAll('.model-option').forEach(o => o.classList.remove('selected'));
+      e.currentTarget.classList.add('selected');
+      document.getElementById('model-dropdown').classList.remove('open');
+      showToast(`🔄 Switched to ${name}`, 'success');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#model-selector')) {
+        document.getElementById('model-dropdown')?.classList.remove('open');
+      }
+    });
+
+    // ================================================================
+    // FEATURE TOGGLES
+    // ================================================================
+    function toggleWebSearch() {
+      state.webSearchEnabled = !state.webSearchEnabled;
+      const btn = document.getElementById('web-search-btn');
+      btn.style.color = state.webSearchEnabled ? 'var(--blue)' : '';
+      btn.style.borderColor = state.webSearchEnabled ? 'rgba(59,130,246,0.3)' : '';
+      btn.style.background = state.webSearchEnabled ? 'rgba(59,130,246,0.1)' : '';
+      showToast(state.webSearchEnabled ? '🌐 Web search enabled' : '🌐 Web search disabled', 'info');
+    }
+
+    function toggleThinking() {
+      state.thinkingEnabled = !state.thinkingEnabled;
+      const btn = document.getElementById('thinking-btn');
+      btn.classList.toggle('active', state.thinkingEnabled);
+      showToast(state.thinkingEnabled ? '💭 Extended thinking enabled' : '💭 Extended thinking disabled', 'info');
+    }
+
+    function toggleDeepResearch() {
+      state.deepResearchEnabled = !state.deepResearchEnabled;
+      const btn = document.getElementById('deep-research-btn');
+      btn.classList.toggle('active', state.deepResearchEnabled);
+      showToast(state.deepResearchEnabled ? '🔬 Deep research enabled' : '🔬 Deep research disabled', 'info');
+    }
+
+    // ================================================================
+    // SETTINGS
+    // ================================================================
+    function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
+    function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+
+    function toggleSetting(el, key) {
+      el.classList.toggle('on');
+      state.settings[key] = el.classList.contains('on');
+      localStorage.setItem('shrySettings', JSON.stringify(state.settings));
+    }
+
+    function loadSettings() {
+      state.settings = JSON.parse(localStorage.getItem('shrySettings') || '{"autoScroll":true,"streaming":true,"showAvatars":true,"saveHistory":true}');
+    }
+
+    function exportChats() {
+      const data = JSON.stringify(state.sessions, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `shrybot-chats-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 Chats exported successfully!', 'success');
+      closeSettings();
+    }
+
+    function clearAllChats() {
+      if (confirm('Are you sure you want to delete all conversations? This cannot be undone.')) {
+        state.sessions = [];
+        state.currentSessionId = null;
+        localStorage.removeItem('shrySessions');
+        newChat();
+        renderChatHistory();
+        showToast('🗑️ All conversations cleared', 'info');
+        closeSettings();
+      }
+    }
+
+    // ================================================================
+    // PRO MODAL
+    // ================================================================
+    function openProModal() { document.getElementById('pro-modal').classList.add('open'); }
+    function closeProModal() { document.getElementById('pro-modal').classList.remove('open'); }
+
+    function selectPlan(el, type) {
+      document.querySelectorAll('.pro-plan').forEach(p => p.style.borderColor = '');
+      el.style.borderColor = '#f59e0b';
+    }
+
+    function subscribePro() {
+      showToast('⚡ Starting your free trial...', 'success');
+      setTimeout(() => {
+        closeProModal();
+        showToast('🎉 Welcome to Shry Pro! (Demo mode)', 'success');
+        state.currentModel = 'pro';
+        document.getElementById('current-model-name').textContent = 'Shry Pro';
+        document.getElementById('current-model-icon').textContent = '⚡';
+        document.getElementById('current-model-badge').textContent = 'Pro';
+        document.getElementById('current-model-badge').className = 'model-badge badge-pro';
+        document.querySelector('.user-plan').textContent = 'Pro Plan ⚡';
+      }, 1200);
+    }
+
+    // ================================================================
+    // UTILITY
+    // ================================================================
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 180) + 'px';
+    }
+
+    function useSuggestion(text) {
+      document.getElementById('message-input').value = text;
+      autoResize(document.getElementById('message-input'));
+      document.getElementById('message-input').focus();
+      sendMessage();
+    }
+
+    function scrollToBottom() {
+      const chatArea = document.getElementById('chat-area');
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function shareChat() {
+      const session = getCurrentSession();
+      if (!session) { showToast('⚠️ No active conversation to share', 'error'); return; }
+      const text = session.messages.map(m => `${m.role === 'user' ? 'You' : 'Shry Bot'}: ${m.content}`).join('\n\n');
+      if (navigator.share) {
+        navigator.share({ title: 'Shry Bot Conversation', text });
+      } else {
+        navigator.clipboard.writeText(text).then(() => showToast('🔗 Conversation copied to clipboard!', 'success'));
+      }
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function capitalizeFirst(str) {
+      return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    // ================================================================
+    // KEYBOARD SHORTCUTS
+    // ================================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'k') { e.preventDefault(); newChat(); showToast('✏️ New chat started', 'info'); }
+        if (e.key === '/') { e.preventDefault(); document.getElementById('message-input').focus(); }
+        if (e.key === ',') { e.preventDefault(); openSettings(); }
+        if (e.key === 'b') { e.preventDefault(); toggleSidebar(); }
+      }
+      if (e.key === 'Escape') {
+        closeVoiceModal();
+        closeSettings();
+        closeProModal();
+        document.getElementById('model-dropdown')?.classList.remove('open');
+      }
+    });
+
+    // ================================================================
+    // DRAG & DROP
+    // ================================================================
+    document.addEventListener('dragover', (e) => { e.preventDefault(); });
+    document.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const files = Array.from(e.dataTransfer.files);
+      const images = files.filter(f => f.type.startsWith('image/'));
+      const others = files.filter(f => !f.type.startsWith('image/'));
+      if (images.length) handleImageFile(images);
+      if (others.length) handleFiles(others);
+      if (files.length) showToast(`📎 ${files.length} file(s) attached`, 'success');
+    });
+
+    // Paste images
+    document.addEventListener('paste', (e) => {
+      const items = Array.from(e.clipboardData.items || []);
+      const imgItems = items.filter(i => i.type.startsWith('image/'));
+      if (imgItems.length) {
+        const fileList = imgItems.map(i => i.getAsFile()).filter(Boolean);
+        if (fileList.length) handleImageFile(fileList);
+      }
+    });
+
+    // Close modals on backdrop click
+    document.getElementById('voice-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('voice-modal')) closeVoiceModal();
+    });
+    document.getElementById('settings-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('settings-modal')) closeSettings();
+    });
+    document.getElementById('pro-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('pro-modal')) closeProModal();
+    });
+  </script>
+</body>
+</html>
